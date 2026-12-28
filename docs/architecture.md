@@ -11,14 +11,27 @@ one job.
 | [options.rs](../src/options.rs) | What the command line asks for |
 | [program.rs](../src/program.rs) | The main loop, and the first state |
 | [host.rs](../src/host.rs) | Answers requests: the only code that touches the world for a program |
-| [machine.rs](../src/machine.rs) | Evaluates code: the four rules and the five primitives |
+| [machine.rs](../src/machine.rs) | Evaluates code, one step at a time ([below](#the-machine)) |
 | [reader.rs](../src/reader.rs) | Text to values |
 | [snapshot.rs](../src/snapshot.rs) | Values to a snapshot and back |
-| [store.rs](../src/store.rs) | Holds every value |
-| [primitive.rs](../src/primitive.rs) | Which primitives there are |
+| [store.rs](../src/store.rs) | Holds every value; [show.rs](../src/store/show.rs) writes one as text |
+| [primitive.rs](../src/primitive.rs) | Which primitives there are, and their names |
 
 [start.lang](../src/start.lang), the first language's step function, is the only Eldarin code in the
 seed.
+
+## The machine
+
+The machine always does one of two things: evaluate some code, or hand a value to whatever is
+waiting for it. What's waiting is a list of frames, kept as data rather than on Rust's own stack, so
+a computation can be stopped, saved and gone on with. `machine.rs` holds that loop, and each part of
+a step is a file under it:
+
+| File | Job |
+|---|---|
+| [rules.rs](../src/machine/rules.rs) | The four evaluation rules |
+| [primitives.rs](../src/machine/primitives.rs) | What each primitive does |
+| [nested_run.rs](../src/machine/nested_run.rs) | Code inside a `run`: its budget, its report, stopping it and going on |
 
 ## What keeps the promises
 

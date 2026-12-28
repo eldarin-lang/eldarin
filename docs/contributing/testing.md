@@ -18,13 +18,14 @@ uv run pytest                    # the convention checker
 
 | Kind of test | Where | Tests |
 |---|---|---|
-| **Unit** | `mod tests`, at the end of the module | One module's behaviour, through its public functions |
+| **Unit** | `mod tests`, at the end of the module, or `tests.rs` in the folder of a module split into files | One module's behaviour, through its public functions |
 | **Promise** | `tests/end_to_end/promises.rs` | A [promise of the core](../spec.md#promises), by a program that tries to break it |
 | **Command line** | `tests/end_to_end/command_line.rs` | Options, files, exit codes and messages, as a user meets them |
 | **Example** | `examples/<name>.lang` | That it prints exactly what `examples/expected/<name>.txt` holds |
 | **Script** | `scripts/test_<script>.py` | A script in `scripts/` |
 
-- **An evaluation rule or a primitive is a unit test of `machine.rs`**, as a table of code and what
+- **An evaluation rule or a primitive is a unit test of the machine**, in
+  [tests.rs](../../src/machine/tests.rs), as a table of code and what
   it comes to.
 - **An end-to-end test sees only what a user sees**: what's printed, the exit code, and files. It
   uses nothing from `src/`.

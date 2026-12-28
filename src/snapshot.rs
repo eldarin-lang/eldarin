@@ -1,7 +1,7 @@
 //! Writes a value as text and reads it back, in the format docs/spec.md gives.
 
 use crate::primitive::Primitive;
-use crate::store::{Function, Id, Node, Res, Store};
+use crate::store::{Id, Node, Res, Store};
 
 /// Every node `root` reaches, one a line, each pointing only at earlier lines. `root` is the last.
 pub fn save(store: &Store, root: Id) -> String {
@@ -40,7 +40,7 @@ fn points_at(node: &Node) -> Vec<Id> {
     match *node {
         Node::Name(_) | Node::Empty => vec![],
         Node::Pair(a, b) | Node::Stopped(a, b) => vec![a, b],
-        Node::Function(Function { param, body, env }) => vec![param, body, env],
+        Node::Function { param, body, env } => vec![param, body, env],
         Node::Primitive(_, arguments) => vec![arguments],
     }
 }
@@ -53,7 +53,7 @@ fn written(node: &Node, line_of: &[usize]) -> String {
         }
         Node::Empty => "empty".into(),
         Node::Pair(a, b) => format!("pair {} {}", line_of[a], line_of[b]),
-        Node::Function(Function { param, body, env }) => {
+        Node::Function { param, body, env } => {
             format!("fn {} {} {}", line_of[param], line_of[body], line_of[env])
         }
         Node::Stopped(a, b) => format!("rest {} {}", line_of[a], line_of[b]),
@@ -77,15 +77,16 @@ fn node(line: &str, earlier: &[Id]) -> Option<Node> {
         ),
         ["empty"] => Node::Empty,
         ["pair", a, b] => Node::Pair(at(a)?, at(b)?),
-        ["fn", param, body, env] => Node::Function(Function {
+        ["fn", param, body, env] => Node::Function {
             param: at(param)?,
             body: at(body)?,
             env: at(env)?,
-        }),
+        },
         ["rest", a, b] => Node::Stopped(at(a)?, at(b)?),
         ["prim", index, arguments] => {
             let index: usize = index.parse().ok()?;
-            Node::Primitive(*Primitive::ALL.get(index)?, at(arguments)?)
+            let (_, primitive) = *Primitive::ALL.get(index)?;
+            Node::Primitive(primitive, at(arguments)?)
         }
         _ => return None,
     })
@@ -100,11 +101,11 @@ mod tests {
         let mut store = Store::default();
         let (name, empty) = (store.name("naïve;("), store.empty());
         let pair = store.pair(name, empty);
-        let function = store.add(Node::Function(Function {
+        let function = store.add(Node::Function {
             param: name,
             body: pair,
             env: empty,
-        }));
+        });
         let primitive = store.add(Node::Primitive(Primitive::Ask, pair));
         let stopped = store.add(Node::Stopped(function, primitive));
         let text = save(&store, stopped);
