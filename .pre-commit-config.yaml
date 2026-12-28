@@ -1,6 +1,6 @@
-# The repo's checks, defined once. Locally `uv run pre-commit install` runs them as git hooks;
-# CI runs the same file (.github/workflows/ci.yml). Every hook is local and runs a tool pinned by
-# rust-toolchain.toml or uv.lock, so versions never drift. See docs/contributing/git.md.
+# The repo's checks, defined once. Locally they run as git hooks, once installed as CONTRIBUTING.md
+# says; CI runs the same file (.github/workflows/ci.yml). Every hook is local and runs a tool pinned
+# by rust-toolchain.toml or scripts/uv.lock, so versions never drift. See docs/contributing/git.md.
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
 
@@ -16,32 +16,32 @@ repos:
         pass_filenames: false
       - id: ruff-check
         name: ruff check
-        entry: uv run --frozen ruff check --fix --exit-non-zero-on-fix
+        entry: uv run --project scripts --frozen ruff check --fix --exit-non-zero-on-fix
         language: system
         types_or: [python, pyi]
       - id: ruff-format
         name: ruff format
-        entry: uv run --frozen ruff format
+        entry: uv run --project scripts --frozen ruff format
         language: system
         types_or: [python, pyi]
       - id: uv-lock
         name: uv.lock matches pyproject.toml
-        entry: uv lock --check
+        entry: uv lock --project scripts --check
         language: system
-        files: ^(pyproject\.toml|uv\.lock)$
+        files: ^scripts/(pyproject\.toml|uv\.lock)$
         pass_filenames: false
 
       # --- on the message ---------------------------------------------------------------
       - id: commit-message
         name: commit message follows Conventional Commits
-        entry: uv run --frozen python scripts/conventions.py commit-msg
+        entry: uv run --project scripts --frozen python scripts/conventions.py commit-msg
         language: system
         stages: [commit-msg]
 
       # --- before a push: the whole suite -----------------------------------------------
       - id: branch-name
         name: branch name follows the conventions
-        entry: uv run --frozen python scripts/conventions.py branch
+        entry: uv run --project scripts --frozen python scripts/conventions.py branch
         language: system
         stages: [pre-push]
         pass_filenames: false
@@ -62,7 +62,7 @@ repos:
         always_run: true
       - id: pytest
         name: pytest (the convention checker)
-        entry: uv run --frozen pytest -q
+        entry: uv run --project scripts --frozen pytest -q scripts
         language: system
         stages: [pre-push]
         pass_filenames: false

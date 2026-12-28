@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import conventions as c
 import pytest
+
+import conventions as c
 
 
 @pytest.mark.parametrize(

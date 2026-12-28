@@ -1,5 +1,5 @@
-# The tools the repo's checks run with, locked in uv.lock. Eldarin itself is the Rust package in
-# Cargo.toml, and needs no Python.
+# The tools the repo's checks run with, locked in uv.lock. Eldarin itself is the Rust package at
+# the root, and needs no Python.
 [project]
 name = "eldarin-checks"
 version = "0"
@@ -14,9 +14,6 @@ dev = [
 
 [tool.uv]
 package = false
-
-[tool.pytest.ini_options]
-testpaths = ["scripts"]
 
 [tool.ruff]
 line-length = 100

@@ -10,9 +10,8 @@ tools, and Git. Agents also follow [AGENTS.md](AGENTS.md), setting up the repo o
 [docs/contributing/releasing.md](docs/contributing/releasing.md).
 
 ```sh
-uv sync                      # the checks' tools, from uv.lock
-uv run pre-commit install    # git hooks: format on commit, message check, tests before push
-cargo test                   # the test suite
+cargo test                                       # the test suite
+uv run --project scripts pre-commit install      # git hooks: formatting, messages, tests
 ```
 
 ## The rules
@@ -53,9 +52,14 @@ The checks are defined once, in [.pre-commit-config.yaml](.pre-commit-config.yam
 as git hooks, and [CI](.github/workflows/ci.yml) runs the same file. To run them all by hand:
 
 ```sh
-uv run pre-commit run --all-files                         # formatting, the lockfile
-uv run pre-commit run --all-files --hook-stage pre-push   # clippy and the tests
+# formatting, the lockfile
+uv run --project scripts pre-commit run --all-files
+# clippy and the tests
+uv run --project scripts pre-commit run --all-files --hook-stage pre-push
 ```
+
+The checks' tools are Python ones, so they and their versions are kept in [scripts](scripts), apart
+from Eldarin itself. `uv run` installs them the first time.
 
 One check runs only in CI and at a release: [package.sh](scripts/package.sh), which builds the
 package a release ships and runs a program with it.

@@ -14,13 +14,12 @@ The types, what each is for, and which branches are allowed are defined in one p
 ## Set up once
 
 ```sh
-uv sync                      # the checks' tools, from uv.lock
-uv run pre-commit install    # the commit, commit-msg and pre-push hooks
+uv run --project scripts pre-commit install    # the commit, commit-msg and pre-push hooks
 ```
 
-Every hook runs a tool that `rust-toolchain.toml` or `uv.lock` pins, so the hooks and CI always use
-the same versions. To run every hook by hand: `uv run pre-commit run --all-files`, and add
-`--hook-stage pre-push` for the slower ones.
+Every hook runs a tool that `rust-toolchain.toml` or `scripts/uv.lock` pins, so the hooks and CI
+always use the same versions. To run every hook by hand, see
+[CONTRIBUTING.md](../../CONTRIBUTING.md#checks-all-in-one-place).
 
 ## Branches
 

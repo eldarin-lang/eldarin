@@ -6,10 +6,10 @@ you make it pass. **A test changes only when the behaviour it tests does**, so i
 it's about, and asserts only that.
 
 ```sh
-cargo test                       # everything
-cargo test machine               # tests whose path has this in it
-cargo test --test end_to_end     # only those that run the built program
-uv run pytest                    # the convention checker
+cargo test                                     # everything in Rust
+cargo test machine                             # tests whose path has this in it
+cargo test --test end_to_end                   # only those that run the built program
+uv run --project scripts pytest scripts        # the convention checker
 ```
 
 ## Where a test goes

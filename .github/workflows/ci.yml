@@ -35,13 +35,13 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
-      - run: uv sync --locked
+      - run: uv sync --project scripts --locked
       - name: install the toolchain rust-toolchain.toml pins
         run: rustup toolchain install
       - name: commit-stage hooks
-        run: uv run --frozen pre-commit run --all-files --show-diff-on-failure
+        run: uv run --project scripts --frozen pre-commit run --all-files --show-diff-on-failure
       - name: push-stage hooks (clippy, cargo test, pytest)
-        run: uv run --frozen pre-commit run --all-files --hook-stage pre-push
+        run: uv run --project scripts --frozen pre-commit run --all-files --hook-stage pre-push
 
   # The packages as a release builds them, so one that doesn't run is found before a release.
   packages:
