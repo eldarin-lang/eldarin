@@ -1,0 +1,4 @@
+(done (a . b))
+(asked (error unknown name: pair) <function>)
+(paused <function>)
+(asked (launch missiles) <function>)

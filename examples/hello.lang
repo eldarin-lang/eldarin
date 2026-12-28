@@ -1,0 +1,3 @@
+; Each line is a function from the program's state to its next state. This one asks the host to
+; print, ignores the answer, and gives the state back unchanged.
+(fn state ((fn _ state) (ask (quote (print (hello world))))))

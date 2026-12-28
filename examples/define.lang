@@ -1,0 +1,17 @@
+; Variables aren't built in. A program adds them by adding to its own state.
+; state = (source language environment output)
+
+; the first line puts `define` itself in the environment
+((fn define (define (quote define) define))
+  (fn name (fn value (fn state
+    (split state () (fn source (fn state (split state () (fn language (fn state
+      (split state () (fn environment (fn rest
+        (pair source (pair language (pair (pair (pair name value) environment)
+          rest))))))))))))))))
+
+; from here on, lines can use it
+(define (quote pet) (quote cat))
+(define (quote twice) (fn x (pair x (pair x ()))))
+(define (quote print) (fn value (fn state
+  ((fn _ state) (ask (pair (quote print) (pair value ())))))))
+(print (twice pet))

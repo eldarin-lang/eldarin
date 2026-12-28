@@ -1,0 +1,12 @@
+; 5 factorial from names, `fn` and calls alone. A number n is a function that calls another n times.
+(fn state ((fn factorial
+  ; only the display uses primitives: it counts by building a list, 120 long
+  ((fn _ state) (ask (pair (quote print) (pair (factorial (fn list (pair (quote i) list)) ()) ())))))
+
+  ((fn next ((fn times ((fn one ((fn five
+      ((five (fn p (fn k (k (next (p (fn a (fn b a)))) (times (p (fn a (fn b a))) (p (fn a (fn b b)))))))
+        (fn k (k one one))) (fn a (fn b b))))
+    (next (next (next (next one))))))
+    (fn f (fn x (f x)))))
+    (fn m (fn n (fn f (m (n f)))))))
+    (fn n (fn f (fn x (f (n f x))))))))

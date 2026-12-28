@@ -1,0 +1,3 @@
+# Links the C runtime in, so the program runs on a Windows machine that hasn't installed it.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

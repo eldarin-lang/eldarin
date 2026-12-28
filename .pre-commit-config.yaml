@@ -1,0 +1,69 @@
+# The repo's checks, defined once. Locally `uv run pre-commit install` runs them as git hooks;
+# CI runs the same file (.github/workflows/ci.yml). Every hook is local and runs a tool pinned by
+# rust-toolchain.toml or uv.lock, so versions never drift. See docs/contributing/git.md.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      # --- on every commit: fast, and fixes what it can --------------------------------
+      - id: rustfmt
+        name: rustfmt
+        entry: cargo fmt
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: uv-lock
+        name: uv.lock matches pyproject.toml
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+
+      # --- on the message ---------------------------------------------------------------
+      - id: commit-message
+        name: commit message follows Conventional Commits
+        entry: uv run --frozen python scripts/conventions.py commit-msg
+        language: system
+        stages: [commit-msg]
+
+      # --- before a push: the whole suite -----------------------------------------------
+      - id: branch-name
+        name: branch name follows the conventions
+        entry: uv run --frozen python scripts/conventions.py branch
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
+      - id: clippy
+        name: clippy, and Cargo.lock matches Cargo.toml
+        entry: cargo clippy --locked --all-targets -- -D warnings
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
+      - id: cargo-test
+        name: cargo test
+        entry: cargo test --locked
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true
+      - id: pytest
+        name: pytest (the convention checker)
+        entry: uv run --frozen pytest -q
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

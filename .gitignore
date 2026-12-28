@@ -1,0 +1,21 @@
+# Rust
+/target/
+
+# Packages
+/dist/
+
+# Python, for the checks
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Claude Code: personal settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,86 @@
+# Design
+
+Why Eldarin is built as it is: the goal, the principles that decide what belongs in the core, and
+the job each part of it does. What the core does exactly is in [spec.md](spec.md).
+
+## The goal
+
+A universal language format: one tiny base, from which people pick the features they want. Even how
+variables are declared and typed is a module, not part of the base. Two images shaped it.
+JavaScript's root object is something everything else extends. In Docker, each layer sits on the one
+before and is built once.
+
+The language is constructed as the program runs, so earlier lines decide how later lines are read.
+
+**The name** is from Tolkien, whose Common Eldarin is the parent from which other languages grew. It
+goes no further: modules, layers and commands get plain names that say what they do.
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| Seed | The Rust program: evaluator, storage, host requests, save and load |
+| Language | A value: a step function, and whatever else it keeps for itself |
+| Layer | Code that extends the language below it |
+| Request | Data passed to `ask`, answered by whoever runs the code |
+| Host | The outermost runner, in Rust, which performs real effects |
+
+## Requirements
+
+1. **The base stays minimal.** Anything that can reasonably be built in the language belongs there,
+   not in Rust, and so not in this repository.
+2. **A program and a language are the same thing.** Any finished program can serve as the language
+   for another.
+3. **Layers stack in order.** Code that extends the language runs once, and not again when a later
+   layer is added, unless the program asks for that.
+4. **Permissions can limit any later or inner part of a program**, strongly enough to run untrusted
+   code.
+5. **The seed is written in a very safe language and does as little as possible.** It's Rust, with
+   unsafe code forbidden, and there's no general way to call Rust from the language.
+
+## Choices
+
+These can be challenged with evidence.
+
+- **The host performs an action; the language decides who may ask for it.** The host also keeps an
+  allow list of its own, set by the person running the program.
+- **Functions are sealed.** Locks and permissions are built on a value that can be used but not
+  opened, so there's never reflection on functions.
+- **Values never change** and refer only to older ones. That rules out cycles, and makes saving
+  simple.
+- **Only a top-level line can change the language.** Code inside an expression can't, which is what
+  makes a language possible to lock.
+- **`ask` stays explicit.** Treating a call to a non-function as a request would save a primitive,
+  but an ordinary bug could then turn untrusted data into a request.
+
+## Why the core has these parts
+
+Computing needs only three rules: look up a name, make a function, call a function. That's the
+lambda calculus, and [factorial.lang](../examples/factorial.lang) computes with nothing else. Every
+other part does a job other than computing:
+
+| Part | Job | Counterpart in theory |
+|---|---|---|
+| Lookup, `fn`, call | Compute | Lambda calculus |
+| `quote`, `pair`, `split`, `same` | Treat code as data that can be inspected | Beyond the pure lambda calculus, which can't look inside its own programs |
+| `run` | Contain other code | Turing's universal machine, with a step counter |
+| `ask` | Reach outside | Turing's oracle machine, which consults something external |
+| Sealed functions | Keep secrets | Comes with the lambda calculus, whose functions can only be called |
+
+Smaller complete systems exist. [Tree calculus](https://atlas-4vy.pages.dev/specification) has one
+operator, and its programs can inspect any program: so nothing can be sealed, and permissions can't
+be built on it directly.
+
+### What could be cut
+
+The test for a cut is whether each part left still has one distinct job, not the lowest count.
+
+| Part | Finding |
+|---|---|
+| `eval` | Not needed: it's `run` with no budget, passing requests upward |
+| Failure as an outcome of its own | Not needed: it's a request |
+| `same` | Removable in theory, since a lookup already compares names. Kept for speed, and because reading what `run` reports needs it |
+| `quote` | Probably removable, since source already arrives as data. Not tried; the first lines would be hard to read |
+| `ask` | Removable by treating stuck calls as requests. Rejected as unsafe |
+| `pair`, `split` | Kept. Functions can imitate pairs, but then no layer could read code |
+| `run` | Kept. No way was found to contain ordinary code without rewriting it first |

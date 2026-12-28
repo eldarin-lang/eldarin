@@ -1,0 +1,11 @@
+; The first language's step function, the only Eldarin code in the seed.
+; It evaluates the next line in the program's environment, and calls the function that comes back
+; with the state that's left: the later lines, the language, the environment and the output.
+(fn s (split s ()
+  (fn source (fn s (split s ()
+  (fn language (fn s (split s ()
+  (fn env (fn rest
+    (split source () (fn line (fn later
+      (split (run () line env) () (fn tag (fn found
+        (split found () (fn change (fn end
+          (change (pair later (pair language (pair env rest)))))))))))))))))))))))

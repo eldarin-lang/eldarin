@@ -1,0 +1,12 @@
+; A program can replace its own language. This line swaps in a step function that prints each
+; later line instead of evaluating it.
+(fn state (split state () (fn source (fn state (split state () (fn language (fn state
+  (pair source (pair
+    (pair
+      (fn state (split state () (fn source (fn state (split source () (fn line (fn later
+        ((fn _ (pair later state)) (ask (pair (quote print) (pair line ())))))))))))
+      ())
+    state)))))))))
+
+(these lines are now data)
+(so (missing names) are fine)

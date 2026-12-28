@@ -1,0 +1,17 @@
+; `run` contains other code: it sees only the names it's given, and stops when its budget is gone.
+; The first line shortens the rest: (report budget code environment) prints how the code went.
+(fn state (split state () (fn source (fn state (split state () (fn language (fn state
+  (split state () (fn environment (fn rest
+    (pair source (pair language (pair
+      (pair (pair (quote report) (fn budget (fn code (fn names (fn state
+        ((fn _ state) (ask (pair (quote print) (pair (run budget code names) ())))))))))
+        environment)
+      rest)))))))))))))
+
+(report (quote 100) (quote (pair (quote a) (quote b))) (pair (pair (quote pair) pair) ()))
+; it was given no names, so it can't even call pair
+(report (quote 100) (quote (pair (quote a) (quote b))) ())
+; an endless loop
+(report (quote 100) (quote ((fn x (x x)) (fn x (x x)))) ())
+; it can ask, but only its parent hears
+(report (quote 100) (quote (ask (quote (launch missiles)))) (pair (pair (quote ask) ask) ()))
