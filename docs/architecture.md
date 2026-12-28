@@ -17,8 +17,10 @@ one job.
 | [store.rs](../src/store.rs) | Holds every value; [show.rs](../src/store/show.rs) writes one as text |
 | [primitive.rs](../src/primitive.rs) | Which primitives there are, and their names |
 
-[start.lang](../src/start.lang), the first language's step function, is the only Eldarin code in the
-seed.
+[first_language.lang](../src/first_language.lang) is the only Eldarin code in the seed, and is built
+into the program. The main loop only calls the current language's step function, so without a first
+language nothing could read a program's first line. Being an ordinary value rather than a special
+case in Rust, it can be replaced like any other.
 
 ## The machine
 

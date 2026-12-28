@@ -20,7 +20,7 @@ impl State {
     /// Where a program starts when nothing came before it: the first language, and the primitives.
     pub fn first(store: &mut Store, host: &mut Host<impl Write>) -> Res<Self> {
         let env = primitives(store);
-        let source = read(store, include_str!("start.lang"))?;
+        let source = read(store, include_str!("first_language.lang"))?;
         let (code, _) = store.parts(source)?;
         let step = finish(Machine::evaluating(code, env), store, host)?;
         Ok(Self {

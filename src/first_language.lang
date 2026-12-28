@@ -1,0 +1,12 @@
+; The language a program starts in. docs/architecture.md says why there has to be one.
+;
+; It evaluates the next line in the program's environment, and calls the function that comes back
+; with the state that's left.
+(fn state                                       ; (source language environment output)
+  (split state  () (fn source (fn rest
+  (split source () (fn line (fn later
+  (split rest   () (fn language (fn more
+  (split more   () (fn environment (fn _
+  (split (run () line environment) () (fn outcome (fn found
+  (split found  () (fn change (fn _
+    (change (pair later rest)))))))))))))))))))))

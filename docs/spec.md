@@ -66,7 +66,7 @@ kept newest first, from the oldest.
 The first language is `(step)`. Its step function takes the first line off the source, evaluates it
 in the environment, and calls the result with the remaining state: so **each line gives a function
 from state to state**. It's written in the language itself, in
-[start.lang](../src/start.lang). A language may keep more after its step function, such as rewrite
+[first_language.lang](../src/first_language.lang). A language may keep more after its step function, such as rewrite
 rules; the seed never reads it.
 
 The first environment holds the five primitives. Each call to a step function may take 50 million
