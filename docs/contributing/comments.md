@@ -40,6 +40,6 @@ code runs them; how to run one, such as a usage line, is its interface.
 
 ## When one changes
 
-A doc comment or comment changes when its own code's behaviour or promise changes, or when
+A doc comment or comment changes when its own code's behavior or promise changes, or when
 something it names does. If a change to a caller makes a comment below it false, that comment
 names its caller: rewrite it to state its own code's promise, rather than keep it in step.

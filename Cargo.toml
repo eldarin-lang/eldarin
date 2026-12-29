@@ -3,6 +3,7 @@ name = "eldarin"
 version = "0.1.0"
 edition = "2024"
 description = "A programming language with a very small base, which programs extend as they run"
+homepage = "https://eldarin.dev"
 license = "Apache-2.0"
 repository = "https://github.com/eldarin-lang/eldarin"
 # Nothing goes to crates.io until the language is stable enough to install from there.

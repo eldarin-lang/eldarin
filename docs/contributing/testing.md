@@ -2,7 +2,7 @@
 
 How Eldarin is tested, and how to write a test that fits. Tests come first, as
 [the principles](principles.md#beyond-solid) say: watch the test fail for the right reason before
-you make it pass. **A test changes only when the behaviour it tests does**, so it says only what
+you make it pass. **A test changes only when the behavior it tests does**, so it says only what
 it's about, and asserts only that.
 
 ```sh
@@ -14,11 +14,11 @@ uv run --project scripts pytest scripts        # the convention checker
 
 ## Where a test goes
 
-**A behaviour is tested where it's decided**, and not again through every step that uses it.
+**A behavior is tested where it's decided**, and not again through every step that uses it.
 
 | Kind of test | Where | Tests |
 |---|---|---|
-| **Unit** | `mod tests`, at the end of the module, or `tests.rs` in the folder of a module split into files | One module's behaviour, through its public functions |
+| **Unit** | `mod tests`, at the end of the module, or `tests.rs` in the folder of a module split into files | One module's behavior, through its public functions |
 | **Promise** | `tests/end_to_end/promises.rs` | A [promise of the core](../spec.md#promises), by a program that tries to break it |
 | **Command line** | `tests/end_to_end/command_line.rs` | Options, files, exit codes and messages, as a user meets them |
 | **Example** | `examples/<name>.lang` | That it prints exactly what `examples/expected/<name>.txt` holds |
