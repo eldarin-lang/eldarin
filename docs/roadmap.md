@@ -14,8 +14,7 @@ Layers and larger programs aren't here: they belong in repositories of their own
    can't reveal a name its user holds.
 3. **Integers and text values.** *Check:* reading a large file no longer makes one value per
    character.
-4. **Limits and snapshots.** Cap memory, and give snapshots a format version and a secure hash.
-   *Check:* a program that grows without end stops cleanly, and a changed snapshot is refused.
+4. **A memory limit.** *Check:* a program that grows without end stops cleanly.
 5. **More host requests**: writing files, then network access, each with an allow list of its own.
    *Check:* contained code can use neither unless everything around it allows it.
 

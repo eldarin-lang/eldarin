@@ -85,21 +85,6 @@ A request that no `run` takes reaches the host, the seed's outermost part:
 Only a file named with `--read`, spelled the same, can be read. The reasons are `refused`,
 `unreadable` and, for code, `bad-code`. Any other request ends the program with `host refused`.
 
-## Snapshots
-
-`--save` writes the last language and environment as text, one value a line, each pointing only at
-earlier lines by their number from 0. The last line is the whole, `(language environment ())`.
-`--from` loads it without running anything again. Stopped computations are saved like any value.
-
-| Line | Value |
-|---|---|
-| `name 99,97,116` | The name with these Unicode code points |
-| `empty` | `()` |
-| `pair a b` | A pair |
-| `fn param body env` | A function |
-| `prim n arguments` | The primitive at place `n` in the table above, from 0, and its arguments so far, newest first |
-| `rest first waiting` | A stopped computation |
-
 ## Promises
 
 What every layer above may rely on. [promises.rs](../tests/end_to_end/promises.rs) tests each:
@@ -113,12 +98,10 @@ What every layer above may rely on. [promises.rs](../tests/end_to_end/promises.r
 ## Known limits
 
 1. **Memory isn't capped.** Steps are, but nothing is freed while a program runs.
-2. **Snapshots are trusted.** `--from` checks that a file is well formed, not who made it: a
-   tampered one can hold any language. There's no format version or hash.
-3. **The output is lost if the program fails later**, since it's printed only at the end. `print`
+2. **The output is lost if the program fails later**, since it's printed only at the end. `print`
    isn't affected.
-4. **An error in a line under the first language is wrapped**, as
+3. **An error in a line under the first language is wrapped**, as
    `not a function: (error …)`, because its step function calls whatever `run` reports.
-5. **A function from contained code is still untrusted.** Calling it outside its `run` spends the
+4. **A function from contained code is still untrusted.** Calling it outside its `run` spends the
    caller's budget.
-6. **Text is a list of one-character names**, which is slow and takes a lot of memory.
+5. **Text is a list of one-character names**, which is slow and takes a lot of memory.

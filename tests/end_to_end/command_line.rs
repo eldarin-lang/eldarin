@@ -1,4 +1,4 @@
-//! The options, saving and loading, and how a program that can't go on ends.
+//! The options, and how a program that can't go on ends.
 
 use std::fs;
 
@@ -23,31 +23,6 @@ fn files_run_as_one_program_in_order() {
         eldarin(["examples/define.lang", &second]),
         Run::printed("(cat cat)\n(and then)\n")
     );
-}
-
-#[test]
-fn a_saved_program_goes_on_without_running_again() {
-    let snapshot = scratch("a_saved_program_goes_on.snapshot");
-    let later = scratch("a_saved_program_goes_on.lang");
-    fs::write(&later, "(print (twice (twice pet)))").unwrap();
-    assert_eq!(
-        eldarin(["examples/define.lang", "--save", &snapshot]),
-        Run::printed("(cat cat)\n")
-    );
-    assert_eq!(
-        eldarin(["--from", &snapshot, &later]),
-        Run::printed("((cat cat) (cat cat))\n")
-    );
-}
-
-#[test]
-fn saving_the_same_program_twice_gives_the_same_snapshot() {
-    let paths = ["1", "2"].map(|n| scratch(&format!("the_same_program_twice_{n}.snapshot")));
-    let [first, second] = paths.map(|path| {
-        eldarin(["examples/define.lang", "--save", &path]);
-        fs::read_to_string(path).unwrap()
-    });
-    assert_eq!(first, second);
 }
 
 #[test]
@@ -99,16 +74,6 @@ fn a_program_that_cannot_go_on_says_why() {
 }
 
 #[test]
-fn refuses_a_snapshot_that_is_not_well_formed() {
-    let snapshot = scratch("not_well_formed.snapshot");
-    fs::write(&snapshot, "pair 5 5\n").unwrap();
-    assert_eq!(
-        eldarin(["--from", &snapshot]),
-        Run::failed("bad snapshot, line 1")
-    );
-}
-
-#[test]
 fn deep_nesting_does_not_overflow_the_stack() {
     let depth = 300_000;
     let deep = "(".repeat(depth) + &")".repeat(depth);
@@ -122,11 +87,11 @@ fn deep_nesting_does_not_overflow_the_stack() {
 
 #[test]
 fn a_command_line_it_cannot_follow_shows_the_usage() {
-    let run = eldarin(["--save"]);
+    let run = eldarin(["--read"]);
     assert_eq!(run.code, Some(2));
     assert!(
         run.err
-            .starts_with("error: --save needs a file\n\nUsage: eldarin")
+            .starts_with("error: --read needs a file\n\nUsage: eldarin")
     );
 }
 

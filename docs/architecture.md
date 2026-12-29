@@ -7,13 +7,12 @@ one job.
 
 | Module | Job |
 |---|---|
-| [main.rs](../src/main.rs) | Reads files, runs the program, prints its output and saves |
+| [main.rs](../src/main.rs) | Reads files, runs the program and prints its output |
 | [options.rs](../src/options.rs) | What the command line asks for |
 | [program.rs](../src/program.rs) | The main loop, and the first state |
 | [host.rs](../src/host.rs) | Answers requests: the only code that touches the world for a program |
 | [machine.rs](../src/machine.rs) | Evaluates code, one step at a time ([below](#the-machine)) |
 | [reader.rs](../src/reader.rs) | Text to values |
-| [snapshot.rs](../src/snapshot.rs) | Values to a snapshot and back |
 | [store.rs](../src/store.rs) | Holds every value; [show.rs](../src/store/show.rs) writes one as text |
 | [primitive.rs](../src/primitive.rs) | Which primitives there are, and their names |
 
@@ -26,7 +25,7 @@ case in Rust, it can be replaced like any other.
 
 The machine always does one of two things: evaluate some code, or hand a value to whatever is
 waiting for it. What's waiting is a list of frames, kept as data rather than on Rust's own stack, so
-a computation can be stopped, saved and gone on with. `machine.rs` holds that loop, and each part of
+a computation can be stopped and gone on with. `machine.rs` holds that loop, and each part of
 a step is a file under it:
 
 | File | Job |
@@ -42,8 +41,7 @@ these is a change to security:
 
 - **The machine never touches the world.** It hands a request back to its caller, and only
   `program.rs` passes one to the host.
-- **The store only appends.** A node points only at older ones, which is also why a snapshot can be
-  written in one pass.
+- **The store only appends.** A node points only at older ones, and none is ever changed.
 - **Nothing gives a program the parts of a function.** `split` treats one as opaque, and it shows as
   `<function>`.
 - **Nothing recurses over a value**, so no program can overflow the seed's own stack.

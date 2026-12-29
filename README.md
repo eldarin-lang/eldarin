@@ -44,13 +44,11 @@ The [examples](examples) are short, and each shows one thing:
 ```sh
 eldarin first.lang second.lang                    # several files run as one program
 eldarin --read notes.txt program.lang             # let the program read notes.txt
-eldarin base.lang --save base.snapshot            # keep the language and variables it leaves
-eldarin --from base.snapshot program.lang         # start from them, running nothing again
 ```
 
 A program can print, and can read only the files `--read` names. It exits `0` when it ran to its
 end, `1` when it couldn't go on, with the reason on stderr, and `2` for a command line it can't
-follow. Load only snapshots you trust ([known limits](docs/spec.md#known-limits)).
+follow.
 
 ## More
 

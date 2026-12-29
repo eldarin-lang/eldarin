@@ -17,9 +17,9 @@ point down.
 
   ```rust
   // Names its caller:
-  /// Leaves the output out, since `main` has printed it by the time it saves.
+  /// Leaves the output newest first, since `main` turns it around to print it.
   // States the promise instead:
-  /// The language and environment alone: the output isn't kept.
+  /// Gives what the program left to print at its end, newest first.
   ```
 
   Where only the caller's need explains the code and no promise of its own can say it, the reason
