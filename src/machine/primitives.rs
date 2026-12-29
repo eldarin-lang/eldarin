@@ -6,13 +6,18 @@ use crate::store::{Id, Node, Store};
 
 /// The environment that holds the primitives and nothing else.
 pub fn primitives(store: &mut Store) -> Id {
-    let none_yet = store.empty();
-    let entries = Primitive::ALL.map(|(name, primitive)| {
+    let entries = Primitive::ALL.map(|(name, value)| {
         let name = store.name(name);
-        let value = store.add(Node::Primitive(primitive, none_yet));
+        let value = primitive(store, value);
         store.pair(name, value)
     });
     store.list(&entries)
+}
+
+/// A primitive as a value, with no arguments yet.
+pub(super) fn primitive(store: &mut Store, primitive: Primitive) -> Id {
+    let none_yet = store.empty();
+    store.add(Node::Primitive(primitive, none_yet))
 }
 
 impl Machine {
@@ -41,6 +46,7 @@ impl Machine {
             (Primitive::Run, &[budget, code, env]) => {
                 return Ok(self.start_run(store, budget, code, env)?);
             }
+            (Primitive::Parse, &[text]) => self.parse(store, text)?,
             (Primitive::Ask, &[request]) => return Err(Stop::Asked(request)),
             _ => store.add(Node::Primitive(primitive, newest_first)),
         };

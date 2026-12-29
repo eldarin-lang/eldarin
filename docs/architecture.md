@@ -12,8 +12,7 @@ one job.
 | [program.rs](../src/program.rs) | The main loop, and the first state |
 | [host.rs](../src/host.rs) | Answers requests: the only code that touches the world for a program |
 | [machine.rs](../src/machine.rs) | Evaluates code, one step at a time ([below](#the-machine)) |
-| [reader.rs](../src/reader.rs) | Text to values |
-| [store.rs](../src/store.rs) | Holds every value; [show.rs](../src/store/show.rs) writes one as text |
+| [store.rs](../src/store.rs) | Holds every value; [show.rs](../src/store/show.rs) writes one out, and [text.rs](../src/store/text.rs) turns text into a value and back |
 | [primitive.rs](../src/primitive.rs) | Which primitives there are, and their names |
 
 [first_language.lang](../src/first_language.lang) is the only Eldarin code in the seed, and is built
@@ -32,6 +31,7 @@ a step is a file under it:
 |---|---|
 | [rules.rs](../src/machine/rules.rs) | The four evaluation rules |
 | [primitives.rs](../src/machine/primitives.rs) | What each primitive does |
+| [parse.rs](../src/machine/parse.rs) | `parse`: text to names and lists |
 | [nested_run.rs](../src/machine/nested_run.rs) | Code inside a `run`: its budget, its report, stopping it and going on |
 
 ## What keeps the promises

@@ -1,0 +1,49 @@
+; What a block is isn't built in. Here it's a function that runs lines as the first language does,
+; and keeps nothing but the language they end with. That one reads everything after the block.
+; state = (source language environment output)
+
+((fn define (define (quote define) define))
+  (fn name (fn value (fn state
+    (split state () (fn source (fn state (split state () (fn language (fn state
+      (split state () (fn environment (fn rest
+        (pair source (pair language (pair (pair (pair name value) environment)
+          rest))))))))))))))))
+(define (quote pet) (quote cat))
+(define (quote print) (fn value (fn state
+  ((fn _ state) (ask (pair (quote print) (pair value ())))))))
+
+; (evaluate code names) is what the code comes to
+(define (quote evaluate) (fn code (fn names
+  (split (run () code names) () (fn _ (fn found (split found () (fn value (fn _ value)))))))))
+
+(define (quote run-line) (fn line (fn state
+  (split state () (fn _ (fn rest (split rest () (fn _ (fn rest (split rest () (fn names (fn _
+    (evaluate line names state)))))))))))))
+
+(define (quote run-lines) ((fn f (f f)) (fn again (fn lines (fn state
+  ((split lines (fn _ state) (fn line (fn later (fn _
+    (again again later (run-line line state)))))) ()))))))
+
+(define (quote block) (fn lines (fn start
+  (split start () (fn source (fn rest (split rest () (fn _ (fn kept
+    (split (run-lines lines start) () (fn _ (fn rest (split rest () (fn language (fn _
+      (pair source (pair language kept)))))))))))))))))
+
+; The new language prints text as it is, and runs the one line a { } holds as the first language
+; does.
+(block (quote (
+  ; an act takes the character and the state after it, and gives the next state
+  (define (quote show) (fn character (fn state
+    ((fn _ state) (ask (pair (quote print-text) (pair (pair character ()) ())))))))
+  (define (quote code) (fn _ (fn state (split state () (fn source (fn rest
+    (split (parse source) () (fn line (fn later (split later () (fn brace (fn later
+      (run-line line (pair later rest))))))))))))))
+  (define (quote step) (fn state (split state () (fn source (fn rest
+    (split source () (fn character (fn later
+      ; 123 is {, and any other character finds itself
+      (evaluate character (pair (pair (quote 123) code) (pair (pair character show) ()))
+        character (pair later rest))))))))))
+  (fn state (split state () (fn source (fn rest (split rest () (fn _ (fn rest
+    (pair source (pair (pair step ()) rest))))))))))))
+
+My pet is a {(print pet)}{(define (quote pet) (quote dog))}Now it's a {(print pet)}

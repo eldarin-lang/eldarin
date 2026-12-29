@@ -4,11 +4,14 @@
 //! request, the machine stops and hands the request back, to go on once it's answered.
 
 mod nested_run;
+mod parse;
 mod primitives;
 mod rules;
 
+use primitives::primitive;
 pub use primitives::primitives;
 
+use crate::primitive::Primitive;
 use crate::store::{Id, Res, Store};
 
 /// Evaluation steps one machine may take, all its nested runs included.
@@ -78,6 +81,12 @@ impl Machine {
         }
     }
 
+    /// Ready to parse `text`, as `parse` does.
+    pub fn parsing(store: &mut Store, text: Id) -> Self {
+        let parse = primitive(store, Primitive::Parse);
+        Self::calling(parse, text)
+    }
+
     /// Answers the request `run` stopped at, so the next `run` goes on from there.
     pub fn answer(&mut self, value: Id) {
         self.focus = Focus::HandOn(value);
@@ -110,17 +119,29 @@ impl Machine {
     fn advance(&mut self, store: &mut Store) -> Result<Id, Stop> {
         loop {
             // Checked before the focus changes, so a paused run resumes at the step it didn't take.
-            self.fuel = self.fuel.checked_sub(1).ok_or(Stop::OutOfFuel)?;
+            self.take_step()?;
             self.focus = match self.focus {
                 Focus::Evaluate { code, env } => self.evaluate(store, code, env)?,
                 Focus::HandOn(value) => match self.waiting.pop() {
                     None => return Ok(value),
-                    Some(frame) => self.hand_on(store, value, frame)?,
+                    Some(frame) => {
+                        let next = self.hand_on(store, value, frame);
+                        if matches!(next, Err(Stop::OutOfFuel)) {
+                            // The fuel ran out inside the call, so a resumed run makes it again.
+                            self.waiting.push(frame);
+                        }
+                        next?
+                    }
                 },
             };
         }
     }
+
+    fn take_step(&mut self) -> Result<(), Stop> {
+        self.fuel = self.fuel.checked_sub(1).ok_or(Stop::OutOfFuel)?;
+        Ok(())
+    }
 }
 
 #[cfg(test)]
-mod tests;
+pub mod tests;

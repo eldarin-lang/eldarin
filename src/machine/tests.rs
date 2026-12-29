@@ -1,19 +1,38 @@
 //! The machine as a whole: what code comes to.
 
 use super::*;
-use crate::reader::read;
 
-/// What `code` comes to with only the primitives in scope, as text: a value, or the request it
-/// stopped at after `asked`.
-fn outcome(code: &str) -> String {
-    let mut store = Store::default();
-    let env = primitives(&mut store);
-    let source = read(&mut store, code).unwrap();
-    let code = store.parts(source).unwrap().0;
-    match Machine::evaluating(code, env).run(&mut store) {
+/// What a machine comes to, as text: a value, or the request it stopped at after `asked`.
+fn shown(store: &mut Store, mut machine: Machine) -> String {
+    match machine.run(store) {
         Ok(Outcome::Done(value)) => store.show(value),
         Ok(Outcome::Asked(request)) => format!("asked {}", store.show(request)),
         Err(reason) => format!("stopped: {reason}"),
+    }
+}
+
+/// What `code` comes to with only the primitives in scope.
+fn outcome(code: &str) -> String {
+    let mut store = Store::default();
+    let env = primitives(&mut store);
+    let code = read(&mut store, code);
+    shown(&mut store, Machine::evaluating(code, env))
+}
+
+/// What `parse` gives for `text`, whose rest shows as character numbers.
+fn parsed(text: &str) -> String {
+    let mut store = Store::default();
+    let text = store.text(text);
+    let machine = Machine::parsing(&mut store, text);
+    shown(&mut store, machine)
+}
+
+/// The first item `text` writes.
+pub fn read(store: &mut Store, text: &str) -> Id {
+    let text = store.text(text);
+    match Machine::parsing(store, text).run(store) {
+        Ok(Outcome::Done(read)) => store.parts(read).unwrap().0,
+        _ => panic!("not code"),
     }
 }
 
@@ -96,6 +115,58 @@ fn split_gives_a_pairs_parts_or_the_other_value() {
 }
 
 #[test]
+fn parse_gives_the_first_item_and_the_text_after_it() {
+    for (text, expected) in [
+        ("a", "(a)"),
+        (" \r\n\t\u{A0}a b", "(a 32 98)"),
+        ("(a(b (c))\n())(", "((a (b (c)) ()) 40)"),
+        ("a(", "(a 40)"),
+        ("a)", "(a 41)"),
+        ("a;b", "(a 59 98)"),
+        ("; a (\n(b ; )\nc)", "((b c))"),
+        ("\u{E9}\u{1F642}", "(\u{E9}\u{1F642})"),
+    ] {
+        assert_eq!(parsed(text), expected, "{text}");
+    }
+}
+
+#[test]
+fn parse_gives_the_empty_value_when_no_item_is_left() {
+    for text in ["", " \n", "; a", " ; a\n "] {
+        assert_eq!(parsed(text), "()", "{text}");
+    }
+}
+
+#[test]
+fn parse_fails_on_what_is_not_an_item() {
+    assert_eq!(parsed("(a"), "asked (error missing ))");
+    assert_eq!(parsed(") a"), "asked (error too many ))");
+    assert_outcomes(&[("(parse (quote cat))", "asked (error not text)")]);
+}
+
+#[test]
+fn parse_reads_deep_nesting() {
+    let depth = 300_000;
+    let deep = "(".repeat(depth) + &")".repeat(depth);
+    assert_eq!(parsed(&deep), format!("({deep})"));
+}
+
+#[test]
+fn parse_takes_a_step_for_each_character() {
+    let steps = |text: &str| {
+        let code = format!("(parse (quote {text}))");
+        (0..100)
+            .find(|budget| {
+                outcome(&on_report(&format!("(quote {budget})"), &code, "tag")) == "done"
+            })
+            .unwrap()
+    };
+    assert_eq!(steps("(40 97 98 41)"), steps("()") + 4);
+    // It doesn't read past its item.
+    assert_eq!(steps("(97 32 98 98 98)"), steps("(97)"));
+}
+
+#[test]
 fn run_reports_a_value() {
     assert_outcomes(&[
         ("(run () (quote (quote cat)) ())", "(done cat)"),
@@ -106,10 +177,11 @@ fn run_reports_a_value() {
     ]);
 }
 
-/// Code that runs `code` with `pair` and `ask` in scope, then `then` with the report's parts:
-/// its first word as `tag`, what follows that as `found`, and the rest as `more`.
+/// Code that runs `code` with `pair`, `ask` and `parse` in scope, then `then` with the report's
+/// parts: its first word as `tag`, what follows that as `found`, and the rest as `more`.
 fn on_report(budget: &str, code: &str, then: &str) -> String {
-    let env = "(pair (pair (quote pair) pair) (pair (pair (quote ask) ask) ()))";
+    let env = "(pair (pair (quote pair) pair) (pair (pair (quote ask) ask) \
+               (pair (pair (quote parse) parse) ())))";
     format!(
         "((fn report (split report () (fn tag (fn rest \
          (split rest () (fn found (fn more {then}))))))) \
@@ -144,17 +216,21 @@ fn run_reports_a_failure_as_a_request_that_can_be_repaired() {
 
 #[test]
 fn a_run_paused_at_any_step_goes_on_to_the_same_value() {
-    let code = "((fn x (pair x (pair x ()))) (quote a))";
     // What's found is the pair it comes to, or the function that goes on.
     let result = "((split found (fn _ (found ())) (fn _ (fn _ (fn _ found)))) ())";
-    let mut tags = vec![];
-    for budget in 0..40 {
-        let budget = format!("(quote {budget})");
-        assert_eq!(outcome(&on_report(&budget, code, result)), "(a a)");
-        tags.push(outcome(&on_report(&budget, code, "tag")));
+    for (code, value) in [
+        ("((fn x (pair x (pair x ()))) (quote a))", "(a a)"),
+        ("(parse (quote (40 97 32 98 41)))", "((a b))"),
+    ] {
+        let mut tags = vec![];
+        for budget in 0..40 {
+            let budget = format!("(quote {budget})");
+            assert_eq!(outcome(&on_report(&budget, code, result)), value);
+            tags.push(outcome(&on_report(&budget, code, "tag")));
+        }
+        tags.dedup();
+        assert_eq!(tags, ["paused", "done"], "{code}");
     }
-    tags.dedup();
-    assert_eq!(tags, ["paused", "done"]);
 }
 
 #[test]

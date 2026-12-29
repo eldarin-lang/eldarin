@@ -1,13 +1,13 @@
-//! The main loop: hands a program's state to its own language, one line at a time.
+//! The main loop: hands a program's state to its own language, until no text is left.
 
 use std::io::Write;
 
 use crate::host::Host;
 use crate::machine::{Machine, Outcome, primitives};
-use crate::reader::read;
 use crate::store::{Id, Res, Store};
 
-/// Runs each line of `source`, and gives what the program left to print at its end, newest first.
+/// Runs the program whose text is `source`, and gives what it left to print at its end, newest
+/// first.
 pub fn run(store: &mut Store, host: &mut Host<impl Write>, source: Id) -> Res<Id> {
     let mut state = first_state(store, host, source)?;
     loop {
@@ -27,8 +27,9 @@ pub fn run(store: &mut Store, host: &mut Host<impl Write>, source: Id) -> Res<Id
 /// The source, the first language, the primitives, and no output.
 fn first_state(store: &mut Store, host: &mut Host<impl Write>, source: Id) -> Res<Id> {
     let env = primitives(store);
-    let first_language = read(store, include_str!("first_language.lang"))?;
-    let (code, _) = store.parts(first_language)?;
+    let text = store.text(include_str!("first_language.lang"));
+    let parsed = finish(Machine::parsing(store, text), store, host)?;
+    let (code, _) = store.parts(parsed)?;
     let step = finish(Machine::evaluating(code, env), store, host)?;
     let language = store.list(&[step]);
     let output = store.empty();

@@ -1,10 +1,10 @@
 # Eldarin
 
 **Eldarin is a programming language with a base as small as possible, which programs extend as they
-run.** The base has four kinds of value, four evaluation rules, four primitives (`pair`, `split`,
-`run` and `ask`) and one loop. Everything familiar, even variables and `if`, is meant to be added on
-top, written in the language itself. This repository is that base: a Rust program called the
-**seed**. [eldarin.dev](https://eldarin.dev) is a short introduction.
+run.** The base has four kinds of value, four evaluation rules, five primitives (`pair`, `split`,
+`run`, `ask` and `parse`) and one loop. Everything familiar, even variables and `if`, is meant to be
+added on top, written in the language itself. This repository is that base: a Rust program called
+the **seed**. [eldarin.dev](https://eldarin.dev) is a short introduction.
 
 > **Status: experimental.** The purpose for now is to find out how far this can go. The language
 > and its formats change without notice, and there's no release yet.
@@ -17,9 +17,10 @@ You need [Rust](https://rustup.rs). It fetches the version this repo pins by its
 cargo run -- examples/hello.lang
 ```
 
-Each line of a program is a function from the program's state to its next state. The state holds
-the lines still to run, the language they're read in, the variables and the output, so a line can
-change any of them. There's no `define` until a line adds one:
+A line of a program is one bracketed piece, however many rows it takes, and gives a function from
+the program's state to its next state. The state holds the text still to run, the language that
+reads it, the variables and the output, so a line can change any of them, even how the lines after
+it are written. There's no `define` until a line adds one:
 
 ```
 ((fn define (define (quote define) define)) ...)   ; examples/define.lang has it in full
@@ -38,6 +39,7 @@ The [examples](examples) are short, and each shows one thing:
 | [factorial.lang](examples/factorial.lang) | Arithmetic from functions alone |
 | [contain.lang](examples/contain.lang) | Running code that loops, fails or asks for too much |
 | [language.lang](examples/language.lang) | A program that replaces its own language |
+| [block.lang](examples/block.lang) | A block that builds a new syntax, for everything after it |
 
 ## The command line
 

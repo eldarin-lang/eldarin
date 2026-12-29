@@ -6,7 +6,6 @@ mod machine;
 mod options;
 mod primitive;
 mod program;
-mod reader;
 mod store;
 
 use std::process::ExitCode;
@@ -42,12 +41,8 @@ fn main() -> ExitCode {
 fn run(options: Options) -> Res<()> {
     let mut store = Store::default();
     let mut host = Host::new(options.readable, io::stdout());
-    let mut text = String::new();
-    for path in &options.files {
-        text += &file(path)?;
-        text.push('\n');
-    }
-    let source = reader::read(&mut store, &text)?;
+    let texts: Res<Vec<_>> = options.files.iter().map(|path| file(path)).collect();
+    let source = store.text(&texts?.join("\n"));
     let output = program::run(&mut store, &mut host, source)?;
     for line in store.items(output).into_iter().rev() {
         println!("{}", store.show(line));

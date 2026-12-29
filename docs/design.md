@@ -20,7 +20,7 @@ goes no further: modules, layers and commands get plain names that say what they
 | Term | Meaning |
 |---|---|
 | Seed | The Rust program: evaluator, storage and host requests |
-| Language | A value: a step function, and whatever else it keeps for itself |
+| Language | A value: a step function, which reads the program's text, and whatever else it keeps for itself |
 | Layer | Code that extends the language below it |
 | Request | Data passed to `ask`, answered by whoever runs the code |
 | Host | The outermost runner, in Rust, which performs real effects |
@@ -51,10 +51,14 @@ These can be challenged with evidence.
 - **Text is a list of numbers, not of letters.** Code can't contain a space, a bracket or a line
   break as a name, but it can contain the number of any character. The cost is that text written in
   code is hard to read.
-- **Nothing is saved between runs.** A program starts from its source every time. Saving a function
+- **The current language reads the program's text.** If the seed split the text up first, no line
+  could change how later ones are written. So the seed knows nothing of lines or blocks, and what a
+  block is, or what `{` means, is for a language to say ([block.lang](../examples/block.lang)). The
+  cost is that a mistake late in a file is found only when it's reached.
+- **Nothing is saved between runs.** A program starts from its files every time. Saving a function
   would write out what it keeps sealed, and loading one would trust whoever last changed the file.
-- **Only a top-level line can change the language.** Code inside an expression can't, which is what
-  makes a language possible to lock.
+- **Only the state a step function gives back can change the language.** Code it runs can't do so by
+  itself, which is what makes a language possible to lock.
 - **`ask` stays explicit.** Treating a call to a non-function as a request would save a primitive,
   but an ordinary bug could then turn untrusted data into a request.
 
@@ -69,6 +73,7 @@ other part does a job other than computing:
 | Lookup, `fn`, call | Compute | Lambda calculus |
 | `quote`, `pair`, `split` | Treat code as data that can be built, inspected and chosen by | Beyond the pure lambda calculus, which can't look inside its own programs |
 | `run` | Turn data into running code, and contain it | Turing's universal machine, with a step counter |
+| `parse` | Turn text into code | None: theory starts from code that has been read |
 | `ask` | Reach outside | Turing's oracle machine, which consults something external |
 | Sealed functions | Keep secrets | Comes with the lambda calculus, whose functions can only be called |
 
@@ -87,8 +92,9 @@ and more as they grow.
 | `eval` | Not needed: it's `run` with no budget, passing requests upward |
 | Failure as an outcome of its own | Not needed: it's a request |
 | `same` | Not needed: a lookup already compares names, so a program can add it with `run` ([same.lang](../examples/same.lang)). It takes more steps than a primitive would |
-| `quote` | Probably removable, since source already arrives as data. Not tried; the first lines would be hard to read |
+| `quote` | Probably removable, since `parse` already gives code as data. Not tried; the first lines would be hard to read |
 | `ask` | Removable by treating stuck calls as requests. Rejected as unsafe |
 | `pair`, `split` | Kept. Functions can imitate pairs, but then no layer could read code |
 | `run` | Kept. No way was found to contain ordinary code without rewriting it first |
+| `parse` | Kept. A program could add it with a smaller primitive that only makes names, but that would save nothing: the seed needs all of it to read the first language |
 | The names `run` is given | Kept, though a program can add them exactly, by wrapping the code in a function for each. Every line would then supply every earlier name again: in a trial, a program with 1,000 definitions went from 0.1 seconds to 16. It would save no Rust |

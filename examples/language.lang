@@ -1,12 +1,12 @@
-; A program can replace its own language. This line swaps in a step function that prints each
-; later line instead of evaluating it.
+; A program can replace its own language, down to how it's written. This line swaps in a step
+; function that takes one character off the text and prints it, instead of reading code.
 (fn state (split state () (fn source (fn state (split state () (fn language (fn state
   (pair source (pair
     (pair
-      (fn state (split state () (fn source (fn state (split source () (fn line (fn later
-        ((fn _ (pair later state)) (ask (pair (quote print) (pair line ())))))))))))
+      (fn state (split state () (fn source (fn state (split source () (fn character (fn later
+        ((fn _ (pair later state))
+          (ask (pair (quote print-text) (pair (pair character ()) ())))))))))))
       ())
     state)))))))))
 
-(these lines are now data)
-(so (missing names) are fine)
+From here on, this is text; not code (so a bracket needs no partner.
