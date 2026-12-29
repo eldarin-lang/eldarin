@@ -72,9 +72,16 @@ Refs: #42
   [github-setup.md](github-setup.md) sets that up. `cargo test` runs on the other systems when
   a [release](releasing.md) is made.
 - **A pull request Dependabot opens skips those three checks**, known by its author, which no one
-  else can be, never by its branch's name; every hook still runs. Whoever merges it gives it a
-  title in the form above ([github-setup](github-setup.md#merging-a-pull-request)).
+  else can be, never by its branch's name; every hook still runs.
 - [The PR template](../../.github/pull_request_template.md) holds the short checklist.
+
+### Merging
+
+Once `ci` passes, choose **Squash and merge**, and keep the title GitHub offers: it's the pull
+request's title, which CI has checked. A pull request Dependabot opens is the exception: change its
+title to the [commit message form](#commit-messages) first, such as
+`build(deps): bump ruff to 0.18`. Read what it changes before merging: this repo merges nothing
+Dependabot opens by itself, so whatever builds a release has had a person's review.
 
 ## Changing the conventions
 

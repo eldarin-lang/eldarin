@@ -12,8 +12,7 @@ particular to working as an agent, and never repeats those rules.
   another session is working in this tree. Leave them alone, and do your work in a
   [worktree](https://git-scm.com/docs/git-worktree) instead.
 - **Commit as you go**, as [git.md](docs/contributing/git.md#commit-messages) says, each reviewed
-  first ([below](#review-before-every-commit)). A doc the change makes false is fixed in the same
-  commit.
+  first ([below](#review-before-every-commit)).
 - **Never merge a pull request.** The user merges every one.
 - **Push, open a pull request or change anything on GitHub only when the user asks**, with one
   standing exception: once a branch's work is committed and reviewed and its checks pass, push
