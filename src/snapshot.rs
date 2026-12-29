@@ -133,7 +133,7 @@ mod tests {
             "pair 0",
             "pair 0 0 0",
             "name x",
-            "prim 5 0",
+            "prim 4 0",
             "",
             "nonsense",
         ] {

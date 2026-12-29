@@ -38,14 +38,6 @@ impl Machine {
                     function
                 }
             },
-            (Primitive::Same, &[a, b, same, different]) => {
-                let comparable = matches!(store.node(a), Node::Name(_) | Node::Empty);
-                if comparable && a == b {
-                    same
-                } else {
-                    different
-                }
-            }
             (Primitive::Run, &[budget, code, env]) => {
                 return Ok(self.start_run(store, budget, code, env)?);
             }

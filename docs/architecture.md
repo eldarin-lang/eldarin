@@ -44,6 +44,6 @@ these is a change to security:
   `program.rs` passes one to the host.
 - **The store only appends.** A node points only at older ones, which is also why a snapshot can be
   written in one pass.
-- **Nothing gives a program the parts of a function.** `split` and `same` treat one as opaque, and it
-  shows as `<function>`.
+- **Nothing gives a program the parts of a function.** `split` treats one as opaque, and it shows as
+  `<function>`.
 - **Nothing recurses over a value**, so no program can overflow the seed's own stack.
