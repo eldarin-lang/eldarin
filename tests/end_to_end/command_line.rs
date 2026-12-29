@@ -1,4 +1,4 @@
-//! The options, and how a program that can't go on ends.
+//! The options, when output is printed, and how a program that can't go on ends.
 
 use std::fs;
 
@@ -16,13 +16,15 @@ fn output_at_end(text: &str) -> String {
 
 #[test]
 fn files_run_as_one_program_in_order() {
-    // The second file uses `define`, which the first ends by leaving in the environment.
-    let second = scratch("files_run_as_one_program_in_order.lang");
-    fs::write(&second, "(print (quote (and then)))").unwrap();
-    assert_eq!(
-        eldarin(["examples/define.lang", &second]),
-        Run::printed("(cat cat)\n(and then)\n")
-    );
+    let [first, second] =
+        ["first", "second"].map(|name| scratch(&format!("files_run_as_one_program_{name}.lang")));
+    let add_word = "(fn state (split state () (fn source (fn state (split state () (fn language \
+                    (fn state (split state () (fn env (fn output \
+                    (pair source (pair language (pair \
+                    (pair (pair (quote word) (quote hello)) env) output)))))))))))))";
+    fs::write(&first, add_word).unwrap();
+    fs::write(&second, printing("word")).unwrap();
+    assert_eq!(eldarin([&first, &second]), Run::printed("hello\n"));
 }
 
 #[test]
@@ -71,18 +73,6 @@ fn a_program_that_cannot_go_on_says_why() {
         let run = run_text(&format!("cannot_go_on_{index}"), source);
         assert_eq!(run, Run::failed(reason), "{source}");
     }
-}
-
-#[test]
-fn deep_nesting_does_not_overflow_the_stack() {
-    let depth = 300_000;
-    let deep = "(".repeat(depth) + &")".repeat(depth);
-    let run = run_text(
-        "deep_nesting_does_not_overflow_the_stack",
-        &printing(&format!("(quote {deep})")),
-    );
-    // The innermost brackets are the empty value, which shows as it's written.
-    assert_eq!(run, Run::printed(&(deep + "\n")));
 }
 
 #[test]

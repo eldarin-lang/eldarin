@@ -9,7 +9,7 @@
 ## Checklist
 
 - [ ] The PR title follows Conventional Commits (`feat(scope): …`); it becomes the squash-merge commit
-- [ ] Tests were written first, or alongside, and cover the behavior
+- [ ] Tests were written first, and cover the behavior
 - [ ] Docs under `docs/` that describe this behavior are updated
 - [ ] A change to the core couldn't be made in the language instead
       ([design.md](../docs/design.md#requirements))

@@ -122,11 +122,3 @@ To apply a change to the file later, replace the ruleset with it:
 id=$(gh api 'repos/{owner}/{repo}/rulesets' --jq '.[] | select(.name == "release-tags") | .id')
 gh api -X PUT "repos/{owner}/{repo}/rulesets/$id" --input .github/rulesets/release-tags.json
 ```
-
-## Merging a pull request
-
-Once `ci` passes, choose **Squash and merge**, and keep the title GitHub offers: it's the pull
-request's title, which CI has checked. A pull request Dependabot opens is the exception, as
-[git.md](git.md#pull-requests) says: change its title to the commit message form first, such as
-`build(deps): bump ruff to 0.18`. Read what it changes before merging: this repo merges nothing
-Dependabot opens by itself, so whatever builds a release has had a person's review.

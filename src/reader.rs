@@ -50,4 +50,11 @@ mod tests {
         assert_eq!(read_back("(a"), Err("missing )".into()));
         assert_eq!(read_back("a))"), Err("too many )".into()));
     }
+
+    #[test]
+    fn deep_nesting_does_not_overflow_the_stack() {
+        let depth = 300_000;
+        let deep = "(".repeat(depth) + &")".repeat(depth);
+        assert_eq!(read_back(&deep), Ok(format!("({deep})")));
+    }
 }
