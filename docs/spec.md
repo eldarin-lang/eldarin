@@ -6,8 +6,13 @@ unclear, the code decides, and the page needs fixing. Why the core has these par
 
 ## Text
 
-A program is names and lists in brackets, `(a (b c))`, parted by brackets and white space. A `;`
-starts a comment that runs to the end of its line. There's no other syntax.
+Text is a list of names that read as numbers, each the Unicode code point of a character: `hi` is
+`(104 105)`, a space is `32` and a line break is `10`.
+
+A program starts as text, and [its language](#the-main-loop) decides how that's read. The first
+language is written in **items**, which [`parse`](#primitives) reads: names, and lists in round
+brackets, `(a (b c))`. White space, a round bracket or a `;` ends a name, and a `;` starts a comment
+that runs to the end of its line. The first language has no other syntax.
 
 ## Values
 
@@ -36,7 +41,7 @@ of a list, whatever the environment says.
 
 ## Primitives
 
-The primitives are the four functions a program starts with.
+The primitives are the five functions a program starts with.
 
 | Primitive | What it does | Example |
 |---|---|---|
@@ -44,11 +49,16 @@ The primitives are the four functions a program starts with.
 | `(split v other f)` | Checks whether `v` is a pair. If it is, calls `f` with its two parts. If not, gives `other` | `(split () (quote none) f)` gives `none` |
 | `(run budget code names)` | Runs `code`, stopping it after `budget` steps, and reports how it went. The code can use only the `names` it's given | `(run (quote 100) (quote pet) names)` gives `(done cat)`, where `names` says that `pet` is `cat` |
 | `(ask request)` | Pauses to ask for something from outside this code, then goes on with the answer | `(ask (quote (print hi)))` asks for `hi` to be printed |
+| `(parse text)` | Reads the first item of `text`, and gives it paired with the text left after it, or `()` if there's no item | `(parse (quote (97 32 98)))`, whose text is `a b`, gives `(a 32 98)`: `a`, then the text left |
 
 Each takes its arguments one at a time, so `(pair a)` is a function.
 
 **`split` is how a program chooses.** `other` is evaluated even when `v` is a pair, so code that
 should run only when it's needed is wrapped in a function.
+
+**`parse` takes a step for each character it reads**, and fails if it reads a bracket with no
+partner, or something that isn't text. If the budget runs out partway, going on starts the item
+again, so a budget smaller than the item never gets past it.
 
 ### What `run` is given
 
@@ -80,19 +90,23 @@ should run only when it's needed is wrapped in a function.
 
 ## The main loop
 
-A program's state is the list `(source language environment output)`. A language is a list whose
-first item is its **step function**, from a state to the next state. Until no source is left, the
-seed calls the current language's step function with the state. Then it prints the output, which is
-kept newest first, from the oldest.
+A program's state is the list `(source language environment output)`, whose source is the text still
+to be read. A language is a list that starts with its **step function**, from a state to the next
+state. Until no source is left, the seed calls the current language's step function with the state.
+Then it prints the output, which is kept newest first, from the oldest.
 
-The first language is `(step)`. Its step function takes the first line off the source, evaluates it
-in the environment, and calls the result with the remaining state: so **each line gives a function
-from state to state**. It's written in the language itself, in
-[first_language.lang](../src/first_language.lang). A language may keep more after its step function, such as rewrite
-rules; the seed never reads it.
+**The language reads the source itself**, as much of it as it likes at a time. So a line that
+changes the language changes how everything after it is written, and not only what it means.
 
-The first environment holds the four primitives. Each call to a step function may take 50 million
-evaluation steps, and the program ends if it needs more.
+The first language is `(step)`. Its step function takes the first item, called a line, off the
+source, evaluates it in the environment, and calls the result with the remaining state: so **each
+line gives a function from state to state**. If no item is left, it leaves the source empty. It's
+written in Eldarin, in [first_language.lang](../src/first_language.lang). A language may keep more
+after its step function, such as what each character means to it; the seed never reads it.
+
+The first source is the program's files, with a line break between one and the next. The first
+environment holds the primitives. Each call to a step function may take 50 million evaluation steps,
+and the program ends if it needs more.
 
 ## Host requests
 
@@ -103,15 +117,11 @@ A request made with no `run` around it reaches the host, the seed's outermost pa
 | `(print x)` | `()`, after printing `x` at once and ending the line |
 | `(print-text text)` | `()`, after printing `text` at once, with nothing added |
 | `(read-text file)` | `(ok text)` or `(error reason)` |
-| `(read-code file)` | `(ok lines)`, the file read as a program is, or `(error reason)` |
 | `(error reason)` | None: the program ends with that message |
 
-**Text** is a list of names that read as numbers, each the Unicode code point of a character: `hi`
-is `(104 105)`, a space is `32` and a line break is `10`. Asking to print anything else as text ends
-the program.
-
-Only a file named with `--read`, spelled the same, can be read. The reasons are `refused`,
-`unreadable` and, for code, `bad-code`. Any other request ends the program with `host refused`.
+Asking to print as text what isn't [text](#text) ends the program. Only a file named with `--read`,
+spelled the same, can be read. The reasons are `refused` and `unreadable`. Any other request ends
+the program with `host refused`.
 
 ## Promises
 
@@ -134,3 +144,4 @@ What every layer above may rely on. [promises.rs](../tests/end_to_end/promises.r
 4. **A function from contained code is still untrusted**, a `resume` included. Called outside a
    `run`, it spends the caller's budget, and what it asks for goes out as the caller's own request.
 5. **Text takes a pair for each character**, which is slow and takes a lot of memory.
+6. **A missing bracket is found only when it's reached**, once the lines before it have run.

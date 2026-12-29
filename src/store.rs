@@ -3,6 +3,7 @@
 //! A node only points at older nodes, so no value holds itself, and equal values are one node.
 
 mod show;
+mod text;
 
 use std::collections::HashMap;
 

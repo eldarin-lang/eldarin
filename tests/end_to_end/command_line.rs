@@ -21,7 +21,7 @@ fn files_run_as_one_program_in_order() {
     let add_word = "(fn state (split state () (fn source (fn state (split state () (fn language \
                     (fn state (split state () (fn env (fn output \
                     (pair source (pair language (pair \
-                    (pair (pair (quote word) (quote hello)) env) output)))))))))))))";
+                    (pair (pair (quote word) (quote hello)) env) output))))))))))))) ; no line break";
     fs::write(&first, add_word).unwrap();
     fs::write(&second, printing("word")).unwrap();
     assert_eq!(eldarin([&first, &second]), Run::printed("hello\n"));
@@ -33,13 +33,13 @@ fn a_program_reads_only_the_files_named() {
     let notes = "tests/fixtures/notes.txt";
     fs::write(
         &program,
-        printing(&format!("(ask (quote (read-code {notes})))")),
+        printing(&format!("(ask (quote (read-text {notes})))")),
     )
     .unwrap();
     assert_eq!(eldarin([&program]), Run::printed("(error refused)\n"));
     assert_eq!(
         eldarin(["--read", notes, &program]),
-        Run::printed("(ok (hi (there)))\n")
+        Run::printed("(ok (104 105 32 40 116 104 101 114 101 41 10))\n")
     );
 }
 
@@ -49,6 +49,18 @@ fn output_is_printed_at_the_end_in_order() {
     assert_eq!(
         run_text("output_is_printed_at_the_end_in_order", &source),
         Run::printed("now\nfirst\nsecond\n")
+    );
+}
+
+#[test]
+fn a_line_runs_before_the_text_after_it_is_read() {
+    let source = printing("(quote first)") + "(never closed";
+    assert_eq!(
+        run_text("a_line_runs_before_the_text_after_it_is_read", &source),
+        Run {
+            out: "first\n".into(),
+            ..Run::failed("missing )")
+        }
     );
 }
 
@@ -63,7 +75,6 @@ fn a_program_that_cannot_go_on_says_why() {
             "host refused: (launch missiles)",
         ),
         ("(fn state (quote junk))", "expected a list, got junk"),
-        ("(fn state state", "missing )"),
         (
             "(fn state ((fn x (x x)) (fn x (x x))))",
             "out of fuel (endless loop?)",

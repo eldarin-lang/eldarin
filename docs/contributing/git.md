@@ -36,7 +36,7 @@ always use the same versions. To run every hook by hand, see
 ## Commit messages
 
 ```
-fix(reader): say which line a missing bracket is on
+fix(parse): say which line a missing bracket is on
 
 The message said only that one was missing, so finding it in a long file took a search. It now
 names the line of the bracket that was never closed.

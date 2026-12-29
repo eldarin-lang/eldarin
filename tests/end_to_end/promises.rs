@@ -45,7 +45,7 @@ fn values_never_change() {
 fn nothing_outside_is_reached_but_through_ask() {
     // Given every primitive but `ask`, code can't so much as say it wants to print.
     let entry = |name: &str| format!("(pair (quote {name}) {name})");
-    let names = ["pair", "split", "run"]
+    let names = ["pair", "split", "run", "parse"]
         .iter()
         .rfold("()".to_string(), |rest, name| {
             format!("(pair {} {rest})", entry(name))

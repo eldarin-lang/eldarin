@@ -3,8 +3,7 @@
 use std::fs;
 use std::io::Write;
 
-use crate::reader::read;
-use crate::store::{Id, Node, Res, Store};
+use crate::store::{Id, Res, Store};
 
 pub struct Host<W> {
     readable: Vec<String>,
@@ -24,7 +23,11 @@ impl<W: Write> Host<W> {
         let (what, rest) = store.parts(request)?;
         let (argument, _) = store.parts(rest)?;
         if store.is_name(what, "print-text") {
-            let text = text(store, argument)?;
+            let (mut text, mut left) = (String::new(), argument);
+            while let Some((character, after)) = store.next_character(left)? {
+                text.push(character);
+                left = after;
+            }
             return self.print(store, &text);
         }
         let argument = store.show(argument);
@@ -34,19 +37,14 @@ impl<W: Write> Host<W> {
         if store.is_name(what, "print") {
             return self.print(store, &(argument + "\n"));
         }
-        let found = if store.is_name(what, "read-text") {
-            self.file(&argument).map(|text| characters(store, &text))
-        } else if store.is_name(what, "read-code") {
-            self.file(&argument)
-                .and_then(|text| read(store, &text).map_err(|_| "bad-code"))
-        } else {
-            return Err(format!("host refused: {}", store.show(request)));
-        };
-        let answer = match found {
-            Ok(value) => [store.name("ok"), value],
-            Err(reason) => [store.name("error"), store.name(reason)],
-        };
-        Ok(store.list(&answer))
+        if store.is_name(what, "read-text") {
+            let answer = match self.file(&argument) {
+                Ok(text) => [store.name("ok"), store.text(&text)],
+                Err(reason) => [store.name("error"), store.name(reason)],
+            };
+            return Ok(store.list(&answer));
+        }
+        Err(format!("host refused: {}", store.show(request)))
     }
 
     /// Prints `text` at once, even when it doesn't end its line.
@@ -65,43 +63,19 @@ impl<W: Write> Host<W> {
     }
 }
 
-/// Text as a program holds it: the list of its characters' numbers.
-fn characters(store: &mut Store, text: &str) -> Id {
-    let characters: Vec<Id> = text
-        .chars()
-        .map(|character| store.name(&u32::from(character).to_string()))
-        .collect();
-    store.list(&characters)
-}
-
-/// The text a program holds as `characters`.
-fn text(store: &Store, mut characters: Id) -> Res<String> {
-    let mut text = String::new();
-    while let Some((character, rest)) = store.split(characters) {
-        let shown = store.show(character);
-        let number = shown.parse().ok().and_then(char::from_u32);
-        text.push(number.ok_or_else(|| format!("not a character: {shown}"))?);
-        characters = rest;
-    }
-    match store.node(characters) {
-        Node::Empty => Ok(text),
-        _ => Err(format!("not text: {}", store.show(characters))),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use std::io::LineWriter;
 
     use super::*;
+    use crate::machine::tests::read;
 
     const NOTES: &str = "tests/fixtures/notes.txt";
 
     /// The host's answer to a request, as text, and what it printed.
     fn answered(request: &str, readable: &[&str]) -> (Res<String>, String) {
         let mut store = Store::default();
-        let source = read(&mut store, request).unwrap();
-        let request = store.parts(source).unwrap().0;
+        let request = read(&mut store, request);
         let mut out = vec![];
         let readable = readable.iter().map(ToString::to_string).collect();
         let answer = Host::new(readable, &mut out).answer(&mut store, request);
@@ -134,8 +108,7 @@ mod tests {
     #[test]
     fn prints_at_once_text_that_does_not_end_its_line() {
         let mut store = Store::default();
-        let source = read(&mut store, "(print-text (104 105))").unwrap();
-        let request = store.parts(source).unwrap().0;
+        let request = read(&mut store, "(print-text (104 105))");
         // Like standard output, it holds back an unfinished line until it's told to print.
         let mut host = Host::new(vec![], LineWriter::new(vec![]));
         host.answer(&mut store, request).unwrap();
@@ -143,19 +116,11 @@ mod tests {
     }
 
     #[test]
-    fn prints_none_of_what_is_not_text() {
-        for (text, reason) in [
-            ("(104 i)", "not a character: i"),
-            ("(104 ())", "not a character: ()"),
-            // Half of a pair that stands for one character in UTF-16, and none by itself.
-            ("(104 55357)", "not a character: 55357"),
-            ("hi", "not text: hi"),
-        ] {
-            assert_eq!(
-                answered(&format!("(print-text {text})"), &[]),
-                (Err(reason.into()), String::new())
-            );
-        }
+    fn prints_none_of_what_is_not_all_text() {
+        assert_eq!(
+            answered("(print-text (104 i))", &[]),
+            (Err("not text".into()), String::new())
+        );
     }
 
     #[test]
@@ -167,27 +132,18 @@ mod tests {
     }
 
     #[test]
-    fn reads_a_file_as_characters_or_as_code() {
+    fn reads_a_file_as_text() {
         assert_eq!(
             answered(&format!("(read-text {NOTES})"), &[NOTES]).0,
             Ok("(ok (104 105 32 40 116 104 101 114 101 41 10))".into())
         );
-        assert_eq!(
-            answered(&format!("(read-code {NOTES})"), &[NOTES]).0,
-            Ok("(ok (hi (there)))".into())
-        );
     }
 
     #[test]
-    fn says_when_a_file_it_may_read_is_missing_or_is_not_code() {
+    fn says_when_a_file_it_may_read_is_missing() {
         assert_eq!(
             answered("(read-text no-such-file)", &["no-such-file"]).0,
             Ok("(error unreadable)".into())
-        );
-        let unbalanced = "tests/fixtures/unbalanced.lang";
-        assert_eq!(
-            answered(&format!("(read-code {unbalanced})"), &[unbalanced]).0,
-            Ok("(error bad-code)".into())
         );
     }
 
