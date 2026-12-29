@@ -117,7 +117,7 @@ A request made with no `run` around it reaches the host, the seed's outermost pa
 | `(print x)` | `()`, after printing `x` at once and ending the line |
 | `(print-text text)` | `()`, after printing `text` at once, with nothing added |
 | `(read-text file)` | `(ok text)` or `(error reason)` |
-| `(error reason)` | None: the program ends with that message |
+| `(error reason)` | None: the program ends with that message, cut short if it's long |
 
 Asking to print as text what isn't [text](#text) ends the program. Only a file named with `--read`,
 spelled the same, can be read. The reasons are `refused` and `unreadable`. Any other request ends

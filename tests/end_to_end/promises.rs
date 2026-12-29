@@ -70,6 +70,19 @@ fn a_request_goes_no_further_than_the_run_around_it() {
 }
 
 #[test]
+fn run_contains_a_failure_too_long_to_write_out() {
+    // Pairing `x` with itself 100 times takes few steps, but no memory could hold it as text.
+    let doubled = "((fn x ".repeat(100) + "(x ())" + &") (pair x x))".repeat(100);
+    let names = "(pair (pair (quote pair) pair) ())";
+    let run = format!("(run (quote 5000) (quote ((fn x {doubled}) ())) {names})");
+    let source = printing(&format!("(split {run} () (fn tag (fn _ tag)))"));
+    assert_eq!(
+        run_text("run_contains_a_failure_too_long_to_write_out", &source),
+        Run::printed("asked\n")
+    );
+}
+
+#[test]
 fn run_contains_endless_loops_and_failures() {
     let source = printing("(run (quote 5000) (quote ((fn x (x x)) (fn x (x x)))) ())")
         + &printing("(run (quote 5000) (quote (() ())) ())")

@@ -83,7 +83,7 @@ impl Store {
     /// The two parts of a value that has to be a pair.
     pub fn parts(&self, id: Id) -> Res<(Id, Id)> {
         self.split(id)
-            .ok_or_else(|| format!("expected a list, got {}", self.show(id)))
+            .ok_or_else(|| format!("expected a list, got {}", self.brief(id)))
     }
 
     /// The items of a list. Whatever ends it, `()` or not, is left out.

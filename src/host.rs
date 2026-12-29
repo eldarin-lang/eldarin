@@ -30,21 +30,20 @@ impl<W: Write> Host<W> {
             }
             return self.print(store, &text);
         }
-        let argument = store.show(argument);
         if store.is_name(what, "error") {
-            return Err(argument);
+            return Err(store.brief(argument));
         }
         if store.is_name(what, "print") {
-            return self.print(store, &(argument + "\n"));
+            return self.print(store, &(store.show(argument) + "\n"));
         }
         if store.is_name(what, "read-text") {
-            let answer = match self.file(&argument) {
+            let answer = match self.file(store, argument) {
                 Ok(text) => [store.name("ok"), store.text(&text)],
                 Err(reason) => [store.name("error"), store.name(reason)],
             };
             return Ok(store.list(&answer));
         }
-        Err(format!("host refused: {}", store.show(request)))
+        Err(format!("host refused: {}", store.brief(request)))
     }
 
     /// Prints `text` at once, even when it doesn't end its line.
@@ -55,10 +54,9 @@ impl<W: Write> Host<W> {
         Ok(store.empty())
     }
 
-    fn file(&self, path: &str) -> Result<String, &'static str> {
-        if !self.readable.iter().any(|allowed| allowed == path) {
-            return Err("refused");
-        }
+    fn file(&self, store: &Store, name: Id) -> Result<String, &'static str> {
+        let is_named = |path: &&String| store.is_name(name, path);
+        let path = self.readable.iter().find(is_named).ok_or("refused")?;
         fs::read_to_string(path).map_err(|_| "unreadable")
     }
 }
@@ -150,6 +148,11 @@ mod tests {
     #[test]
     fn ends_the_program_on_a_failure_or_an_unknown_request() {
         assert_eq!(answered("(error oops)", &[]).0, Err("oops".into()));
+        let long = "a".repeat(1000);
+        for request in [format!("(error {long})"), format!("(launch {long})")] {
+            let reason = answered(&request, &[]).0.unwrap_err();
+            assert!(reason.ends_with("..."), "{reason}");
+        }
         assert_eq!(
             answered("(launch missiles)", &[]).0,
             Err("host refused: (launch missiles)".into())
