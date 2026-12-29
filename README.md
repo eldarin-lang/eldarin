@@ -1,10 +1,10 @@
 # Eldarin
 
 **Eldarin is a programming language with a base as small as possible, which programs extend as they
-run.** The base has three kinds of value, four evaluation rules, four primitives and one loop.
-Everything familiar, even variables and `if`, is meant to be added on top, written in the language
-itself. This repository is that base: a Rust program called the **seed**.
-[eldarin.dev](https://eldarin.dev) is a short introduction.
+run.** The base has four kinds of value, four evaluation rules, four primitives (`pair`, `split`,
+`run` and `ask`) and one loop. Everything familiar, even variables and `if`, is meant to be added on
+top, written in the language itself. This repository is that base: a Rust program called the
+**seed**. [eldarin.dev](https://eldarin.dev) is a short introduction.
 
 > **Status: experimental.** The purpose for now is to find out how far this can go. The language
 > and its formats change without notice, and there's no release yet.
