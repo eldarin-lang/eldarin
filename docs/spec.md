@@ -100,10 +100,15 @@ A request made with no `run` around it reaches the host, the seed's outermost pa
 
 | Request | Answer |
 |---|---|
-| `(print x)` | `()`, after printing `x` at once |
-| `(read-text file)` | `(ok characters)`, a list of one-character names, or `(error reason)` |
+| `(print x)` | `()`, after printing `x` at once and ending the line |
+| `(print-text text)` | `()`, after printing `text` at once, with nothing added |
+| `(read-text file)` | `(ok text)` or `(error reason)` |
 | `(read-code file)` | `(ok lines)`, the file read as a program is, or `(error reason)` |
 | `(error reason)` | None: the program ends with that message |
+
+**Text** is a list of names that read as numbers, each the Unicode code point of a character: `hi`
+is `(104 105)`, a space is `32` and a line break is `10`. Asking to print anything else as text ends
+the program.
 
 Only a file named with `--read`, spelled the same, can be read. The reasons are `refused`,
 `unreadable` and, for code, `bad-code`. Any other request ends the program with `host refused`.
@@ -121,11 +126,11 @@ What every layer above may rely on. [promises.rs](../tests/end_to_end/promises.r
 ## Known limits
 
 1. **Memory isn't capped.** Steps are, but nothing is freed while a program runs.
-2. **The output is lost if the program fails later**, since it's printed only at the end. `print`
-   isn't affected.
+2. **The output is lost if the program fails later**, since it's printed only at the end. What
+   `print` and `print-text` print isn't affected.
 3. **The first language doesn't answer what a line asks while it's evaluated**, an error included.
    It ends the program with `not a function:` and the request, because its step function calls
    whatever `run` reports. A line asks from the function it gives instead, as `(fn state …)`.
 4. **A function from contained code is still untrusted**, a `resume` included. Called outside a
    `run`, it spends the caller's budget, and what it asks for goes out as the caller's own request.
-5. **Text is a list of one-character names**, which is slow and takes a lot of memory.
+5. **Text takes a pair for each character**, which is slow and takes a lot of memory.
