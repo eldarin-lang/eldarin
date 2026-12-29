@@ -71,8 +71,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
-  # The single required check, so the ruleset never lists the jobs above. It fails when any
-  # job failed or was cancelled, and passes when each passed or was skipped, as `conventions` is
+  # The single required check, so the ruleset never lists the jobs above. It passes only when
+  # `checks` passed and no other job failed or was cancelled. `conventions` may be skipped, as it is
   # on a push or a Dependabot pull request.
   ci:
     if: always()
@@ -80,7 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: a job failed or was cancelled
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      - name: a job failed or was cancelled, or `checks` didn't pass
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || needs.checks.result != 'success'
         run: exit 1
       - run: echo "Every check passed."
