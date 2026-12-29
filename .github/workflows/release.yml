@@ -1,7 +1,7 @@
 # Publishes a GitHub release from its version tag (docs/contributing/releasing.md): `version`
-# checks the tag, `packages` builds and tries a package for each system, and `publish` attaches
-# those same files to the release once a maintainer approves its environment, each with an
-# attestation of the workflow that built it.
+# checks the tag, `packages` runs the tests on each system and builds and tries its package, and
+# `publish` attaches those same files to the release once a maintainer approves its environment,
+# each with an attestation of the workflow that built it.
 #
 # Only `publish` can write to the repo or mint an OIDC token, and it runs no code from the repo.
 name: release

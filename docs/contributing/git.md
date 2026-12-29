@@ -66,10 +66,11 @@ Refs: #42
   commit's header on `main`, and the branch's commit messages become its body.
 - **One pull request is one logical change**, since it lands as one commit, and it passes the
   checks as a whole.
-- CI runs every hook on each system that [ci.yml](../../.github/workflows/ci.yml) lists, tries each
-  package as a release builds it ([package.sh](../../scripts/package.sh)), and checks the branch
-  name, the PR title and every commit message. Its `ci` job passes only when all of them do, and it's
-  the check `main` requires: [github-setup.md](github-setup.md) sets that up.
+- CI ([ci.yml](../../.github/workflows/ci.yml)) runs every hook on Linux, compiles the code for the
+  other systems, and checks the branch name, the PR title and every commit message. Its `ci` job
+  passes only when all of them do, and it's the check `main` requires:
+  [github-setup.md](github-setup.md) sets that up. `cargo test` runs on the other systems when
+  a [release](releasing.md) is made.
 - **A pull request Dependabot opens skips those three checks**, known by its author, which no one
   else can be, never by its branch's name; every hook still runs. Whoever merges it gives it a
   title in the form above ([github-setup](github-setup.md#merging-a-pull-request)).

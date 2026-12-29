@@ -55,7 +55,7 @@ In the browser it's **Settings → Rules → Rulesets → New ruleset → Import
 | Restrict deletions, block force pushes | `main`'s history never changes |
 | Require linear history | No merge commits on `main` |
 | Require a pull request, with no approvals and squash as the only merge method | Every change goes through CI. Approvals aren't required, and a pull request lands as one commit |
-| Require the `ci` check, on a branch that's up to date | `ci` is the last job in [ci.yml](../../.github/workflows/ci.yml), and passes only when every other job did, so the ruleset never lists the matrix. Up to date means it holds the latest `main`, so what CI tested is what lands |
+| Require the `ci` check, on a branch that's up to date | `ci` is the last job in [ci.yml](../../.github/workflows/ci.yml), and passes only when every other job did, so the ruleset never lists the others. Up to date means it holds the latest `main`, so what CI tested is what lands |
 
 Nobody can bypass the ruleset. An admin who needs to change `main` another way changes the
 ruleset, which is on the record.

@@ -1,7 +1,9 @@
-# Runs the checks in .pre-commit-config.yaml (the one place they're defined) on every push and
-# pull request, on each system Eldarin supports, plus a try of each package a release ships, and
-# the commit and branch conventions for a PR. The `ci` job at the end is the one check the main
-# branch requires (docs/contributing/github-setup.md).
+# Runs the checks in .pre-commit-config.yaml (the one place they're defined) on every pull request
+# and push to main, plus the commit and branch conventions for a PR. The `ci` job at the end is the
+# one check the main branch requires (docs/contributing/github-setup.md).
+#
+# It needs only Linux, so no pull request waits for a scarcer runner. A release runs the tests on
+# every system it ships for (packages.yml).
 name: ci
 
 on:
@@ -18,13 +20,8 @@ concurrency:
 
 jobs:
   checks:
-    name: checks (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
     env:
       # The branch is checked by the `conventions` job, where its name is known.
       SKIP: branch-name
@@ -42,10 +39,12 @@ jobs:
         run: uv run --project scripts --frozen pre-commit run --all-files --show-diff-on-failure
       - name: push-stage hooks (clippy, cargo test, pytest)
         run: uv run --project scripts --frozen pre-commit run --all-files --hook-stage pre-push
-
-  # The packages as a release builds them, so one that doesn't run is found before a release.
-  packages:
-    uses: ./.github/workflows/packages.yml
+      - name: the code compiles for Windows and macOS
+        run: |
+          for target in x86_64-pc-windows-msvc aarch64-apple-darwin; do
+            rustup target add "$target"
+            cargo check --locked --all-targets --target "$target"
+          done
 
   # Skipped for a pull request Dependabot opens, known by its author, which no one else can be,
   # never by its branch's name: its branches and messages are its own, and `checks` still runs.
@@ -72,12 +71,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
-  # The single required check, so the ruleset never repeats the matrix above. It fails when any
+  # The single required check, so the ruleset never lists the jobs above. It fails when any
   # job failed or was cancelled, and passes when each passed or was skipped, as `conventions` is
   # on a push or a Dependabot pull request.
   ci:
     if: always()
-    needs: [checks, packages, conventions]
+    needs: [checks, conventions]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
