@@ -12,7 +12,7 @@ import conventions as c
     [
         "feat: add integers",
         "fix(machine): keep the fuel a nested run gives back",
-        "feat(snapshot)!: write a format version",
+        "feat(options)!: rename an option",
         "docs: explain budgets\n\nA body explaining why.\n\nRefs: #12",
         # What git writes or drops itself isn't the author's to format.
         "feat: add it\n# Please enter the commit message",

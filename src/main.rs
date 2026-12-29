@@ -7,7 +7,6 @@ mod options;
 mod primitive;
 mod program;
 mod reader;
-mod snapshot;
 mod store;
 
 use std::process::ExitCode;
@@ -15,7 +14,6 @@ use std::{env, fs, io};
 
 use host::Host;
 use options::{Command, Options, USAGE};
-use program::State;
 use store::{Res, Store};
 
 fn main() -> ExitCode {
@@ -49,20 +47,10 @@ fn run(options: Options) -> Res<()> {
         text += &file(path)?;
         text.push('\n');
     }
-    let start = if let Some(path) = options.from {
-        let saved = snapshot::load(&mut store, &file(&path)?)?;
-        State::from_value(&store, saved)?
-    } else {
-        State::first(&mut store, &mut host)?
-    };
     let source = reader::read(&mut store, &text)?;
-    let end = start.run(&mut store, &mut host, source)?;
-    for line in store.items(end.output).into_iter().rev() {
+    let output = program::run(&mut store, &mut host, source)?;
+    for line in store.items(output).into_iter().rev() {
         println!("{}", store.show(line));
-    }
-    if let Some(path) = options.save {
-        let saved = end.to_saved(&mut store);
-        fs::write(&path, snapshot::save(&store, saved)).map_err(|e| format!("{path}: {e}"))?;
     }
     Ok(())
 }

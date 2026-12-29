@@ -19,7 +19,7 @@ goes no further: modules, layers and commands get plain names that say what they
 
 | Term | Meaning |
 |---|---|
-| Seed | The Rust program: evaluator, storage, host requests, save and load |
+| Seed | The Rust program: evaluator, storage and host requests |
 | Language | A value: a step function, and whatever else it keeps for itself |
 | Layer | Code that extends the language below it |
 | Request | Data passed to `ask`, answered by whoever runs the code |
@@ -31,8 +31,8 @@ goes no further: modules, layers and commands get plain names that say what they
    not in Rust, and so not in this repository.
 2. **A program and a language are the same thing.** Any finished program can serve as the language
    for another.
-3. **Layers stack in order.** Code that extends the language runs once, and not again when a later
-   layer is added, unless the program asks for that.
+3. **Layers stack in order.** In one run, code that extends the language runs once, and not again
+   when a later layer is added, unless the program asks for that.
 4. **Permissions can limit any later or inner part of a program**, strongly enough to run untrusted
    code.
 5. **The seed is written in a very safe language and does as little as possible.** It's Rust, with
@@ -46,8 +46,10 @@ These can be challenged with evidence.
   allow list of its own, set by the person running the program.
 - **Functions are sealed.** Locks and permissions are built on a value that can be used but not
   opened, so there's never reflection on functions.
-- **Values never change** and refer only to older ones. That rules out cycles, and makes saving
-  simple.
+- **Values never change** and refer only to older ones. That rules out cycles, and lets equal
+  values be stored once.
+- **Nothing is saved between runs.** A program starts from its source every time. Saving a function
+  would write out what it keeps sealed, and loading one would trust whoever last changed the file.
 - **Only a top-level line can change the language.** Code inside an expression can't, which is what
   makes a language possible to lock.
 - **`ask` stays explicit.** Treating a call to a non-function as a request would save a primitive,

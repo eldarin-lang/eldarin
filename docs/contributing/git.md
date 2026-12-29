@@ -25,7 +25,7 @@ always use the same versions. To run every hook by hand, see
 
 - `main` is always releasable, and nobody pushes to it directly.
 - A working branch is `<type>/<short-description>`, in lowercase words joined by hyphens:
-  `feat/integers`, `fix/paused-run-fuel`, `docs/snapshot-format`. One more `/` is allowed to
+  `feat/integers`, `fix/paused-run-fuel`, `docs/known-limits`. One more `/` is allowed to
   group work, as in `feat/text/parse`.
 - `release/<version>` branches are allowed for a release that needs one.
 - Dependabot's branches, `dependabot/...`, are exempt, as its pull requests are
@@ -36,10 +36,10 @@ always use the same versions. To run every hook by hand, see
 ## Commit messages
 
 ```
-feat(snapshot): refuse a snapshot of another format version
+fix(reader): say which line a missing bracket is on
 
-A later seed could read an old snapshot's lines as other values. It now stops and names both
-versions, rather than run a language nobody saved.
+The message said only that one was missing, so finding it in a long file took a search. It now
+names the line of the bracket that was never closed.
 
 Refs: #42
 ```
@@ -51,8 +51,8 @@ Refs: #42
   fixed list, so a new part needs no change to it.
 - **Breaking changes** get a `!` before the colon (`feat(machine)!: …`) and a `BREAKING CHANGE:`
   footer that says what to do about them. A breaking change is one
-  that makes a program do something else, by what [spec.md](../spec.md) says, or that changes the
-  snapshot format or a command-line option.
+  that makes a program do something else, by what [spec.md](../spec.md) says, or that changes a
+  command-line option.
 - **The body** says why. The diff already says what.
 - **Keep a branch's commits tidy**: one logical change each, with the tests that cover it. Their
   messages become the body of the commit on `main`, which is why CI checks them too.
