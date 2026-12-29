@@ -48,6 +48,9 @@ These can be challenged with evidence.
   opened, so there's never reflection on functions.
 - **Values never change** and refer only to older ones. That rules out cycles, and lets equal
   values be stored once.
+- **Text is a list of numbers, not of letters.** Code can't contain a space, a bracket or a line
+  break as a name, but it can contain the number of any character. The cost is that text written in
+  code is hard to read.
 - **Nothing is saved between runs.** A program starts from its source every time. Saving a function
   would write out what it keeps sealed, and loading one would trust whoever last changed the file.
 - **Only a top-level line can change the language.** Code inside an expression can't, which is what
