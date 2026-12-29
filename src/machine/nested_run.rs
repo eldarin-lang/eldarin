@@ -67,38 +67,57 @@ impl Machine {
         waiting: Id,
         answer: Id,
     ) -> Res<Focus> {
-        for frame in store.items(waiting) {
-            let (tag, held) = store.parts(frame)?;
-            self.waiting.push(if store.is_name(tag, "args") {
-                let (rest, env) = store.parts(held)?;
-                Frame::Arguments { rest, env }
-            } else if store.is_name(tag, "call") {
-                Frame::Call(held)
-            } else {
-                Frame::Give(held)
-            });
-        }
+        self.take_kept(store, waiting)?;
         Ok(match store.split(first) {
             None => Focus::HandOn(answer),
             Some((code, env)) => Focus::Evaluate { code, env },
         })
     }
+
+    /// Puts back the innermost of the frames `freeze` kept, if there are any. The rest stay shared
+    /// with whatever else goes on from there, since copies of copies could double without end.
+    pub(super) fn take_kept(&mut self, store: &Store, frames: Id) -> Res<()> {
+        let Some((frame, rest)) = store.split(frames) else {
+            return Ok(());
+        };
+        // An empty rest would pile up in code that goes on again and again as its last act.
+        if store.split(rest).is_some() {
+            self.waiting.push(Frame::Kept(rest));
+        }
+        let (tag, held) = store.parts(frame)?;
+        self.waiting.push(if store.is_name(tag, "args") {
+            let (rest, env) = store.parts(held)?;
+            Frame::Arguments { rest, env }
+        } else if store.is_name(tag, "call") {
+            Frame::Call(held)
+        } else if store.is_name(tag, "give") {
+            Frame::Give(held)
+        } else {
+            Frame::Kept(held)
+        });
+        Ok(())
+    }
 }
 
 /// Keeps a stopped computation as a value a program can call: `first`, a pair of code and its
-/// environment or `()` where an answer goes, then the frames waiting for it, outermost first.
+/// environment or `()` where an answer goes, then the frames waiting for it, innermost first.
 fn freeze(store: &mut Store, first: Id, waiting: &[Frame]) -> Id {
-    let mut frames = vec![];
-    for frame in waiting {
+    // Kept frames at the bottom end the new list as they are, so stopping again adds no layer.
+    let (mut frames, inside) = match waiting {
+        [Frame::Kept(outermost), inside @ ..] => (*outermost, inside),
+        _ => (store.empty(), waiting),
+    };
+    for frame in inside {
         let (tag, held) = match *frame {
+            Frame::Kept(others) => ("kept", others),
             Frame::Arguments { rest, env } => ("args", store.pair(rest, env)),
             Frame::Call(function) => ("call", function),
             Frame::Give(argument) => ("give", argument),
             Frame::Run { .. } => unreachable!("a run is left at its nearest frame"),
         };
         let tag = store.name(tag);
-        frames.push(store.pair(tag, held));
+        let frame = store.pair(tag, held);
+        frames = store.pair(frame, frames);
     }
-    let frames = store.list(&frames);
     store.add(Node::Stopped(first, frames))
 }

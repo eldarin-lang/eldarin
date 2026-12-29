@@ -33,6 +33,8 @@ enum Frame {
     Call(Id),
     /// The value is a function: call it with this argument, already evaluated.
     Give(Id),
+    /// The value is for the first of these frames, which a stopped run left.
+    Kept(Id),
     /// The value is a nested run's result. Holds the fuel its caller kept back.
     Run { held: u64 },
 }
