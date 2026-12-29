@@ -59,7 +59,7 @@ impl Machine {
             }
             Node::Primitive(primitive, earlier) => self.apply(store, primitive, earlier, argument),
             Node::Stopped(first, waiting) => Ok(self.resume(store, first, waiting, argument)?),
-            _ => Err(format!("not a function: {}", store.show(function)).into()),
+            _ => Err(format!("not a function: {}", store.brief(function)).into()),
         }
     }
 }
@@ -72,5 +72,5 @@ fn look_up(store: &Store, name: Id, mut env: Id) -> Res<Id> {
         }
         env = older;
     }
-    Err(format!("unknown name: {}", store.show(name)))
+    Err(format!("unknown name: {}", store.brief(name)))
 }

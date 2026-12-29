@@ -243,6 +243,15 @@ fn a_nested_run_is_capped_by_what_its_parent_has_left() {
 }
 
 #[test]
+fn a_failure_cuts_a_long_name_short() {
+    let long = "a".repeat(1000);
+    for code in [long.clone(), format!("(run () (quote x) (quote ({long})))")] {
+        let shown = outcome(&code);
+        assert!(shown.contains("a...)"), "{shown}");
+    }
+}
+
+#[test]
 fn run_refuses_a_budget_that_is_not_a_number() {
     assert_outcomes(&[
         (

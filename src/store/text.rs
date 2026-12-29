@@ -19,7 +19,6 @@ impl Store {
             Node::Pair(first, after) if let Some(character) = self.character(first) => {
                 Ok(Some((character, after)))
             }
-            // The value isn't in the message: writing out one with shared parts could take forever.
             _ => Err("not text".into()),
         }
     }
