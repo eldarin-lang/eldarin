@@ -1,10 +1,10 @@
 # Releasing
 
 How a version reaches GitHub's releases, as one package for each system, so nobody needs Rust to run
-Eldarin. [release.yml](../../.github/workflows/release.yml) publishes it from its tag: it builds and
-tries each package once, and attaches those same files once a maintainer approves. Each gets an
-attestation of the workflow that built it. The systems are listed in
-[packages.yml](../../.github/workflows/packages.yml).
+Eldarin. [release.yml](../../.github/workflows/release.yml) publishes it from its tag: on each
+system it runs the tests, then builds and tries the package once, and it attaches those same files
+once a maintainer approves. Each gets an attestation of the workflow that built it. The systems are
+listed in [packages.yml](../../.github/workflows/packages.yml).
 
 It needs the environment and the tag protection in [github-setup.md](github-setup.md), steps
 [5](github-setup.md#5-make-the-release-environment) and

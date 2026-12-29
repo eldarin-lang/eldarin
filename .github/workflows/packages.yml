@@ -1,5 +1,6 @@
-# Builds and tries the package for each system, and keeps them as artifacts of the run that calls
-# this. The list of systems is only here. No job reads the Actions cache, which a release must
+# Runs the tests on each system a release ships for, builds and tries its package, and keeps the
+# packages as artifacts of the run that calls this. The systems are decided here, and one added
+# here is added to ci.yml's compile check too. No job reads the Actions cache, which a release must
 # never trust.
 name: packages
 
@@ -33,6 +34,7 @@ jobs:
           persist-credentials: false
       - name: install the toolchain rust-toolchain.toml pins
         run: rustup toolchain install && rustup target add "$TARGET"
+      - run: cargo test --locked --target "$TARGET"
       - run: bash scripts/package.sh "$TARGET"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

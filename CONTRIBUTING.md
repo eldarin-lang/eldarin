@@ -61,5 +61,6 @@ uv run --project scripts pre-commit run --all-files --hook-stage pre-push
 The checks' tools are Python ones, so they and their versions are kept in [scripts](scripts), apart
 from Eldarin itself. `uv run` installs them the first time.
 
-One check runs only in CI and at a release: [package.sh](scripts/package.sh), which builds the
-package a release ships and runs a program with it.
+Two checks run elsewhere. CI also compiles the code for Windows and macOS, and a release runs
+`cargo test` on every system it ships for, and tries each package it built
+([package.sh](scripts/package.sh)).
