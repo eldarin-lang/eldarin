@@ -44,6 +44,8 @@ these is a change to security:
 - **The store only appends.** A node points only at older ones, and none is ever changed.
 - **Nothing gives a program the parts of a function.** `split` treats one as opaque, and it shows as
   `<function>`.
+- **Going on with a stopped run shares what was waiting.** Its frames come back one at a time, a
+  step each, since copying them all could double them each time.
 - **No failure message writes a value out whole.** It uses `Store::brief`, since a value made in a
   few steps can be too long to write out.
 - **Nothing recurses over a value**, so no program can overflow the seed's own stack.

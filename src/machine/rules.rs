@@ -45,6 +45,10 @@ impl Machine {
                     env,
                 })
             }
+            Frame::Kept(frames) => {
+                self.take_kept(store, frames)?;
+                Ok(Focus::HandOn(value))
+            }
             Frame::Call(function) => self.call(store, function, value),
             Frame::Give(argument) => self.call(store, value, argument),
         }

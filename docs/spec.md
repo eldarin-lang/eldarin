@@ -64,7 +64,8 @@ again, so a budget smaller than the item never gets past it.
 
 - **The budget** is a name that reads as a whole number, such as `(quote 100)`, or `()` for all the
   steps left. Evaluating a piece of code is one step, and passing on its value is another, so
-  looking up a name takes two. A nested `run` never uses more than its parent has left.
+  looking up a name takes two. Going on with a stopped run takes one more step for each thing that
+  was still waiting, after the first. A nested `run` never uses more than its parent has left.
 - **The code** is data, so code written in place is quoted.
 - **The names** are the code's whole namespace: the environment it's evaluated in. The caller builds
   that list, as in `(pair (pair (quote pet) (quote cat)) ())`, and none of its own names are added.

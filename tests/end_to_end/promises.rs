@@ -83,6 +83,37 @@ fn run_contains_a_failure_too_long_to_write_out() {
 }
 
 #[test]
+fn run_contains_a_stopped_run_that_goes_on_inside_itself() {
+    // Runs code that asks for `()`, and gives what goes on from there, or any other request.
+    let stop = |code: &str, names: &str| {
+        format!(
+            "(split (run () (quote {code}) {names}) () (fn _ (fn rest (split rest () \
+             (fn request (fn rest (split rest () (fn resume (fn _ \
+             (split request resume (fn _ (fn _ request))))))))))))"
+        )
+    };
+    let entry = |name: &str, rest: &str| format!("(pair (pair (quote {name}) {name}) {rest})");
+    let ask = entry("ask", "()");
+    // Goes on with `s` twice, and stops again. If what was waiting were copied, it would double.
+    let grow = stop("(s (fn _ (s (fn _ ((ask ()) ())))))", &entry("s", &ask));
+    let first = stop("((fn x x) ((ask ()) ()))", &ask);
+    let grown = "(grow ".repeat(60) + &first + &")".repeat(60);
+    let names = ["pair", "split", "run"]
+        .iter()
+        .fold(ask, |rest, name| entry(name, &rest));
+    let source = printing(&format!(
+        "(run (quote 10000) (quote ((fn grow {grown}) (fn s {grow}))) {names})"
+    ));
+    assert_eq!(
+        run_text(
+            "run_contains_a_stopped_run_that_goes_on_inside_itself",
+            &source
+        ),
+        Run::printed("(done <function>)\n")
+    );
+}
+
+#[test]
 fn run_contains_endless_loops_and_failures() {
     let source = printing("(run (quote 5000) (quote ((fn x (x x)) (fn x (x x)))) ())")
         + &printing("(run (quote 5000) (quote (() ())) ())")
