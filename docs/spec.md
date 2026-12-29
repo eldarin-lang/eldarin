@@ -93,7 +93,7 @@ What every layer above may rely on. [promises.rs](../tests/end_to_end/promises.r
 - Code sees only the names it was given.
 - Values never change.
 - Nothing outside the program is reached except through `ask`.
-- `run` contains endless loops and failures.
+- `run` contains endless loops, failures and requests.
 
 ## Known limits
 
