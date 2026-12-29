@@ -29,7 +29,7 @@ are fine.
 ## Beyond SOLID
 
 - **Build what's needed now.** No option, layer or abstraction for a case nobody has yet.
-- **Tests first.** State the behaviour as a test, watch it fail, then make it pass. A bug fix
+- **Tests first.** State the behavior as a test, watch it fail, then make it pass. A bug fix
   starts with a test that reproduces the bug.
 - **Checks are defined once and run everywhere.** The same definition runs as a git hook and
   in CI, so "it passed locally" means it passes. When a doc and the tool that checks it
