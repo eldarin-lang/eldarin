@@ -1,5 +1,5 @@
 ; `run` contains other code: it sees only the names it's given, and stops when its budget is gone.
-; The first line shortens the rest: (report budget code environment) prints how the code went.
+; The first line shortens the rest: (report budget code names) prints how the code went.
 (fn state (split state () (fn source (fn state (split state () (fn language (fn state
   (split state () (fn environment (fn rest
     (pair source (pair language (pair

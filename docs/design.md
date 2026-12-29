@@ -64,8 +64,8 @@ other part does a job other than computing:
 | Part | Job | Counterpart in theory |
 |---|---|---|
 | Lookup, `fn`, call | Compute | Lambda calculus |
-| `quote`, `pair`, `split` | Treat code as data that can be inspected | Beyond the pure lambda calculus, which can't look inside its own programs |
-| `run` | Contain other code | Turing's universal machine, with a step counter |
+| `quote`, `pair`, `split` | Treat code as data that can be built, inspected and chosen by | Beyond the pure lambda calculus, which can't look inside its own programs |
+| `run` | Turn data into running code, and contain it | Turing's universal machine, with a step counter |
 | `ask` | Reach outside | Turing's oracle machine, which consults something external |
 | Sealed functions | Keep secrets | Comes with the lambda calculus, whose functions can only be called |
 
@@ -75,7 +75,9 @@ be built on it directly.
 
 ### What could be cut
 
-The test for a cut is whether each part left still has one distinct job, not the lowest count.
+The test for a cut is whether each part left still has one distinct job, not the lowest count. What
+a program can add exactly is cut, if that makes the base simpler and doesn't slow programs down more
+and more as they grow.
 
 | Part | Finding |
 |---|---|
@@ -86,3 +88,4 @@ The test for a cut is whether each part left still has one distinct job, not the
 | `ask` | Removable by treating stuck calls as requests. Rejected as unsafe |
 | `pair`, `split` | Kept. Functions can imitate pairs, but then no layer could read code |
 | `run` | Kept. No way was found to contain ordinary code without rewriting it first |
+| The names `run` is given | Kept, though a program can add them exactly, by wrapping the code in a function for each. Every line would then supply every earlier name again: in a trial, a program with 1,000 definitions went from 0.1 seconds to 16. It would save no Rust |
