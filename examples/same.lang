@@ -1,0 +1,47 @@
+; Comparing names isn't built in. A lookup already compares them, so `run` is enough to add it.
+; (same a b x y) is x if a and b are the same name, or both (), and otherwise y
+
+((fn define (define (quote define) define))
+  (fn name (fn value (fn state
+    (split state () (fn source (fn state (split state () (fn language (fn state
+      (split state () (fn environment (fn rest
+        (pair source (pair language (pair (pair (pair name value) environment)
+          rest))))))))))))))))
+(define (quote two) (fn a (fn b (pair a (pair b ())))))
+
+; what code comes to, or () if it fails; if it's paused, it goes on
+; code has to come to a pair, since anything else is taken for a paused run
+(define (quote try) ((fn f (f f)) (fn try (fn code (fn names
+  (split (run () code names) () (fn _ (fn report
+  (split report () (fn found (fn more
+  ((split more
+    (fn _ ((split found
+      (fn _ (try try (two found ()) ()))
+      (fn _ (fn _ (fn _ found)))) ()))
+    (fn _ (fn _ (fn _ ())))) ()))))))))))))
+
+; code that fails unless v is (): only () and numbers can be a budget
+(define (quote empty) (fn v (pair run (pair v (two () ())))))
+
+(define (quote same) (fn a (fn b (fn x (fn y
+  ((split a (fn _ ((split b (fn _
+    ; look a up where b's value is a pair: only the same name finds it
+    ((split (try (pair pair (two a ())) (two (pair b (two () ())) ()))
+      (fn _ y) (fn found (fn _ (fn _
+      ; a isn't a name, so it's () or a function
+      ((split found
+        (fn _ (split (try (pair pair (two (empty a) (empty b))) (two (pair b run) ())) y
+          (fn _ (fn _ x))))
+        (fn _ (fn _ (fn _ x)))) ()))))) ()))
+    (fn _ (fn _ (fn _ y)))) ()))
+    (fn _ (fn _ (fn _ y)))) ()))))))
+
+(define (quote print) (fn value (fn state
+  ((fn _ state) (ask (pair (quote print) (pair value ())))))))
+(print (same (quote cat) (quote cat) (quote same) (quote different)))
+(print (same (quote cat) (quote dog) (quote same) (quote different)))
+(print (same () () (quote same) (quote different)))
+(print (same () (quote cat) (quote same) (quote different)))
+; pairs and functions are never the same, not even as themselves
+(print (same (quote (cat)) (quote (cat)) (quote same) (quote different)))
+(print (same run run (quote same) (quote different)))

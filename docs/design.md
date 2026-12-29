@@ -62,7 +62,7 @@ other part does a job other than computing:
 | Part | Job | Counterpart in theory |
 |---|---|---|
 | Lookup, `fn`, call | Compute | Lambda calculus |
-| `quote`, `pair`, `split`, `same` | Treat code as data that can be inspected | Beyond the pure lambda calculus, which can't look inside its own programs |
+| `quote`, `pair`, `split` | Treat code as data that can be inspected | Beyond the pure lambda calculus, which can't look inside its own programs |
 | `run` | Contain other code | Turing's universal machine, with a step counter |
 | `ask` | Reach outside | Turing's oracle machine, which consults something external |
 | Sealed functions | Keep secrets | Comes with the lambda calculus, whose functions can only be called |
@@ -79,7 +79,7 @@ The test for a cut is whether each part left still has one distinct job, not the
 |---|---|
 | `eval` | Not needed: it's `run` with no budget, passing requests upward |
 | Failure as an outcome of its own | Not needed: it's a request |
-| `same` | Removable in theory, since a lookup already compares names. Kept for speed, and because reading what `run` reports needs it |
+| `same` | Not needed: a lookup already compares names, so a program can add it with `run` ([same.lang](../examples/same.lang)). It takes more steps than a primitive would |
 | `quote` | Probably removable, since source already arrives as data. Not tried; the first lines would be hard to read |
 | `ask` | Removable by treating stuck calls as requests. Rejected as unsafe |
 | `pair`, `split` | Kept. Functions can imitate pairs, but then no layer could read code |

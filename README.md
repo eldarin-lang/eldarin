@@ -1,7 +1,7 @@
 # Eldarin
 
 **Eldarin is a programming language with a base as small as possible, which programs extend as they
-run.** The base has three kinds of value, four evaluation rules, five primitives and one loop.
+run.** The base has three kinds of value, four evaluation rules, four primitives and one loop.
 Everything familiar, even variables and `if`, is meant to be added on top, written in the language
 itself. This repository is that base: a Rust program called the **seed**.
 [eldarin.dev](https://eldarin.dev) is a short introduction.
@@ -34,6 +34,7 @@ The [examples](examples) are short, and each shows one thing:
 |---|---|
 | [hello.lang](examples/hello.lang) | Printing, by asking the host |
 | [define.lang](examples/define.lang) | A program that gives itself variables |
+| [same.lang](examples/same.lang) | Comparing names, added with `run` |
 | [factorial.lang](examples/factorial.lang) | Arithmetic from functions alone |
 | [contain.lang](examples/contain.lang) | Running code that loops, fails or asks for too much |
 | [language.lang](examples/language.lang) | A program that replaces its own language |

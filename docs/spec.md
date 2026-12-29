@@ -35,12 +35,11 @@ of a list, whatever the environment says.
 |---|---|
 | `(pair a b)` | A new pair |
 | `(split v other f)` | If `v` is a pair, `f` called with its two parts. Otherwise `other` |
-| `(same a b x y)` | `x` if `a` and `b` are the same name, or both `()`. Otherwise `y` |
 | `(run budget code env)` | Evaluates `code` in `env` within a budget of steps, and reports how it went |
 | `(ask request)` | Stops, and passes `request` to whoever runs this code. Its value is their answer |
 
-Each takes its arguments one at a time, so `(pair a)` is a function. Both `x` and `y` of `same`
-are evaluated, so code that should run only one wraps each in a function.
+Each takes its arguments one at a time, so `(pair a)` is a function. `other` is evaluated even when
+`v` is a pair, so code that should run only when it's needed is wrapped in a function.
 
 ### What `run` reports
 
@@ -69,7 +68,7 @@ from state to state**. It's written in the language itself, in
 [first_language.lang](../src/first_language.lang). A language may keep more after its step function, such as rewrite
 rules; the seed never reads it.
 
-The first environment holds the five primitives. Each call to a step function may take 50 million
+The first environment holds the four primitives. Each call to a step function may take 50 million
 evaluation steps, and the program ends if it needs more.
 
 ## Host requests

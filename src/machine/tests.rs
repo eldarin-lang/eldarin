@@ -96,20 +96,6 @@ fn split_gives_a_pairs_parts_or_the_other_value() {
 }
 
 #[test]
-fn same_holds_for_equal_names_and_empties_only() {
-    assert_outcomes(&[
-        ("(same (quote a) (quote a) (quote yes) (quote no))", "yes"),
-        ("(same (quote a) (quote b) (quote yes) (quote no))", "no"),
-        ("(same () () (quote yes) (quote no))", "yes"),
-        (
-            "(same (quote (a)) (quote (a)) (quote yes) (quote no))",
-            "no",
-        ),
-        ("(same pair pair (quote yes) (quote no))", "no"),
-    ]);
-}
-
-#[test]
 fn run_reports_a_value() {
     assert_outcomes(&[
         ("(run () (quote (quote cat)) ())", "(done cat)"),
@@ -159,7 +145,8 @@ fn run_reports_a_failure_as_a_request_that_can_be_repaired() {
 #[test]
 fn a_run_paused_at_any_step_goes_on_to_the_same_value() {
     let code = "((fn x (pair x (pair x ()))) (quote a))";
-    let result = "((same tag (quote paused) (fn _ (found ())) (fn _ found)) ())";
+    // What's found is the pair it comes to, or the function that goes on.
+    let result = "((split found (fn _ (found ())) (fn _ (fn _ (fn _ found)))) ())";
     let mut tags = vec![];
     for budget in 0..40 {
         let budget = format!("(quote {budget})");

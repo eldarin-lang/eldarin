@@ -11,14 +11,11 @@ fn functions_cannot_be_opened() {
         printing(sealed),
         printing("(pair (quote pin))"),
         printing(&format!("(split {sealed} (quote closed) (fn a (fn b a)))")),
-        printing(&format!(
-            "((fn f (same f f (quote known) (quote closed))) {sealed})"
-        )),
         printing(paused),
     ];
     assert_eq!(
         run_text("functions_cannot_be_opened", &source.concat()),
-        Run::printed("<function>\n<function>\nclosed\nclosed\n(paused <function>)\n")
+        Run::printed("<function>\n<function>\nclosed\n(paused <function>)\n")
     );
 }
 
@@ -48,7 +45,7 @@ fn values_never_change() {
 fn nothing_outside_is_reached_but_through_ask() {
     // Given every primitive but `ask`, code can't so much as say it wants to print.
     let entry = |name: &str| format!("(pair (quote {name}) {name})");
-    let names = ["pair", "split", "same", "run"]
+    let names = ["pair", "split", "run"]
         .iter()
         .rfold("()".to_string(), |rest, name| {
             format!("(pair {} {rest})", entry(name))
